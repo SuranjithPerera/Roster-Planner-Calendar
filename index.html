@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster Planner Calendar</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --poya-bg: #fef08a;
+      --poya-bg-hover: #fde047;
+      --poya-border: #eab308;
+      --poya-text: #713f12;
+      --poya-badge: #fef9c3;
+      --today-ring: #2563eb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 40px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pill-dot.poya {
+      background: #facc15;
+      border: 1px solid #ca8a04;
+    }
+
+    .pill-dot.entry {
+      background: var(--accent);
+    }
+
+    .pill-dot.sync-live {
+      background: #16a34a;
+    }
+
+    .pill-dot.sync-loading {
+      background: #2563eb;
+      animation: pulseDot 1s ease-in-out infinite;
+    }
+
+    .pill-dot.sync-offline {
+      background: #f59e0b;
+    }
+
+    .pill-dot.sync-error {
+      background: #dc2626;
+    }
+
+    .db-info-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .db-info-box code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .db-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .db-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .db-status-bar.connected {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .db-status-bar.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .btn-sync {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+
+    .employee-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .employee-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-add-emp-toggle {
+      white-space: nowrap;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+    }
+
+    .new-employee-panel {
+      display: none;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      align-items: center;
+    }
+
+    .new-employee-panel.open {
+      display: flex;
+    }
+
+    .new-employee-panel input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+    }
+
+    .field-error {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--danger);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .emp-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .emp-tag.added {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .spin {
+      animation: spinIcon 0.85s linear infinite;
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      min-width: 170px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      min-width: 38px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .select-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select {
+      appearance: none;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 32px 8px 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s ease;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--accent);
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .weekday {
+      padding: 11px 8px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .weekday.weekend {
+      color: #475569;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .day-cell {
+      background: var(--surface);
+      min-height: 108px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
+      font-family: inherit;
+      color: inherit;
+      width: 100%;
+    }
+
+    .day-cell:hover {
+      background: #f1f5f9;
+      z-index: 1;
+    }
+
+    .day-cell.weekend {
+      background: #fafbfe;
+    }
+
+    .day-cell.weekend:hover {
+      background: #eef2ff;
+    }
+
+    .day-cell.other-month {
+      background: #f8fafc;
+      color: #94a3b8;
+    }
+
+    .day-cell.other-month:hover {
+      background: #f1f5f9;
+    }
+
+    .day-cell.is-poya {
+      background: var(--poya-bg);
+      box-shadow: inset 0 0 0 1.5px var(--poya-border);
+      color: var(--poya-text);
+    }
+
+    .day-cell.is-poya:hover {
+      background: var(--poya-bg-hover);
+      box-shadow: inset 0 0 0 2px #ca8a04;
+    }
+
+    .day-cell.is-poya.other-month {
+      background: #fef9c3;
+      opacity: 0.72;
+    }
+
+    .day-cell.is-today {
+      box-shadow: inset 0 0 0 2.5px var(--today-ring);
+      z-index: 2;
+    }
+
+    .day-cell.is-poya.is-today {
+      box-shadow: inset 0 0 0 2.5px var(--today-ring);
+    }
+
+    .day-cell.has-edited {
+      background: #f3e8ff;
+      box-shadow: inset 0 0 0 1.5px #a855f7;
+    }
+
+    .day-cell.has-edited:hover {
+      background: #e9d5ff;
+      box-shadow: inset 0 0 0 2px #9333ea;
+    }
+
+    .day-cell.is-poya.has-edited {
+      background: var(--poya-bg);
+      box-shadow: inset 0 0 0 1.5px var(--poya-border), inset 0 -4px 0 0 #9333ea;
+    }
+
+    .day-cell.has-edited.is-today {
+      box-shadow: inset 0 0 0 2.5px var(--today-ring), inset 0 -4px 0 0 #9333ea;
+    }
+
+    .edited-day-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #9333ea;
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .day-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .day-num {
+      font-size: 0.95rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .day-cell.is-today .day-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .day-cell.is-poya .day-num {
+      color: var(--poya-text);
+    }
+
+    .day-cell.is-poya.is-today .day-num {
+      color: #ffffff;
+    }
+
+    .poya-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #eab308;
+      color: #422006;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .poya-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--poya-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .entries-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .entry-chip {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--accent-soft);
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .entry-chip.qadwb01,
+    .entry-chip.morning {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .entry-chip.qadwb02,
+    .entry-chip.evening {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .entry-chip.qadwb03,
+    .entry-chip.night {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-color: #ddd6fe;
+    }
+
+    .entry-chip.qadwb04 {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .entry-chip.qadwb05 {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #fbcfe8;
+    }
+
+    .entry-chip.off {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .entry-chip.leave {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .entry-chip.is-edited {
+      border-left: 3px solid #9333ea;
+    }
+
+    .entry-more {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--surface-muted);
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .swatch.poya {
+      background: var(--poya-bg);
+      border: 1.5px solid var(--poya-border);
+    }
+
+    .swatch.today {
+      background: #ffffff;
+      border: 2.5px solid var(--today-ring);
+    }
+
+    .swatch.entry {
+      background: var(--accent-soft);
+      border: 1.5px solid #93c5fd;
+    }
+
+    .swatch.edited {
+      background: #f3e8ff;
+      border: 1.5px solid #9333ea;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.18s ease;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-date-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .modal-close {
+      appearance: none;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .poya-banner {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--poya-bg);
+      border: 1.5px solid var(--poya-border);
+      color: var(--poya-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+    }
+
+    .poya-banner.visible {
+      display: flex;
+    }
+
+    .poya-banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #facc15;
+      border: 1px solid #ca8a04;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #422006;
+    }
+
+    .poya-banner strong {
+      display: block;
+      font-size: 0.92rem;
+      line-height: 1.3;
+    }
+
+    .poya-banner span {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .empty-entries {
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .saved-item-main {
+      min-width: 0;
+    }
+
+    .saved-item-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .saved-item-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .shift-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .shift-badge.qadwb01,
+    .shift-badge.morning { background: #e0f2fe; color: #0369a1; }
+    .shift-badge.qadwb02,
+    .shift-badge.evening { background: #ffedd5; color: #c2410c; }
+    .shift-badge.qadwb03,
+    .shift-badge.night { background: #ede9fe; color: #5b21b6; }
+    .shift-badge.qadwb04 { background: #dcfce7; color: #166534; }
+    .shift-badge.qadwb05 { background: #fce7f3; color: #9d174d; }
+    .shift-badge.off { background: #e2e8f0; color: #334155; }
+    .shift-badge.leave { background: #fee2e2; color: #991b1b; }
+
+    .edited-pill {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #9333ea;
+      color: #ffffff;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .saved-item.is-edited {
+      background: #faf5ff;
+      border-color: #d8b4fe;
+    }
+
+    .edited-audit-line {
+      font-size: 0.75rem;
+      color: #6b21a8;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .editing-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f3e8ff;
+      border: 1.5px solid #c084fc;
+      color: #581c87;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .editing-banner.visible {
+      display: flex;
+    }
+
+    .edited-by-wrap {
+      display: none;
+    }
+
+    .edited-by-wrap.visible {
+      display: flex;
+    }
+
+    .off-slot-wrap {
+      display: none;
+    }
+
+    .off-slot-wrap.visible {
+      display: flex;
+    }
+
+    .modal.modal-wide {
+      max-width: 780px;
+    }
+
+    .report-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .report-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .report-tab {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .report-tab:hover {
+      background: #eef2ff;
+      border-color: #93c5fd;
+    }
+
+    .report-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .report-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .report-toggle input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+    }
+
+    .report-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .report-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 360px;
+      background: var(--surface);
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: left;
+    }
+
+    .report-table th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .report-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .report-table tr.report-poya-row td {
+      background: #fefce8;
+    }
+
+    .report-table tr.report-leave-row td {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .report-table td.report-off-cell {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .report-table td.report-not-working {
+      color: #475569;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .report-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .shift-time-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 12px 8px 28px;
+      }
+
+      .toolbar {
+        padding: 12px;
+      }
+
+      .month-title {
+        font-size: 1.05rem;
+        min-width: 140px;
+      }
+
+      .day-cell {
+        min-height: 76px;
+        padding: 6px 5px;
+      }
+
+      .day-num {
+        font-size: 0.82rem;
+        width: 24px;
+        height: 24px;
+      }
+
+      .poya-icon {
+        font-size: 0.58rem;
+        padding: 1px 4px;
+      }
+
+      .poya-label {
+        font-size: 0.62rem;
+        -webkit-line-clamp: 2;
+      }
+
+      .entry-chip {
+        font-size: 0.6rem;
+        padding: 2px 4px;
+      }
+
+      .legend {
+        padding: 10px 12px;
+        font-size: 0.74rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .weekday {
+        font-size: 0.68rem;
+        padding: 8px 2px;
+      }
+
+      .poya-label {
+        display: none;
+      }
+
+      .day-cell {
+        min-height: 62px;
+      }
+
+      .select-group {
+        width: 100%;
+      }
+
+      .select-group select {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Roster Planner Calendar</h1>
+          <p>Click any date to open its popup and manage roster notes</p>
+        </div>
+      </div>
+
+      <div class="summary-pills">
+        <div class="pill" id="poyaCountPill">
+          <span class="pill-dot poya"></span>
+          <span id="poyaCountText">0 Poya Days</span>
+        </div>
+        <div class="pill" id="entryCountPill">
+          <span class="pill-dot entry"></span>
+          <span id="entryCountText">0 Entries</span>
+        </div>
+        <div class="pill" id="syncStatusPill">
+          <span class="pill-dot sync-loading" id="syncStatusDot"></span>
+          <span id="syncStatusText">Checking online Poya dates</span>
+        </div>
+        <button type="button" class="btn btn-sync" id="manageEmployeesBtn" aria-label="Manage employees">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="employeeCountText">Employees (3)</span>
+        </button>
+        <button type="button" class="btn btn-sync" id="openReportsBtn" aria-label="Open roster reports">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Reports</span>
+        </button>
+        <button type="button" class="btn btn-sync" id="dbSettingsBtn" aria-label="Configure Firebase Realtime Database">
+          <span class="pill-dot sync-offline" id="dbStatusDot"></span>
+          <span id="dbStatusBtnText">DB: Local Only</span>
+        </button>
+        <button type="button" class="btn btn-sync" id="syncPoyaBtn" aria-label="Update Poya dates from internet">
+          <svg id="syncBtnIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Sync Poya Dates</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="card">
+      <div class="toolbar">
+        <div class="nav-group">
+          <button type="button" class="btn btn-icon" id="prevMonthBtn" aria-label="Previous month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-icon" id="nextMonthBtn" aria-label="Next month">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <div class="month-title" id="monthYearTitle">December 2026</div>
+          <button type="button" class="btn" id="todayBtn">Today</button>
+        </div>
+
+        <div class="select-group">
+          <select id="monthSelect" aria-label="Select month"></select>
+          <select id="yearSelect" aria-label="Select year"></select>
+        </div>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <div class="weekday weekend">Sun</div>
+        <div class="weekday">Mon</div>
+        <div class="weekday">Tue</div>
+        <div class="weekday">Wed</div>
+        <div class="weekday">Thu</div>
+        <div class="weekday">Fri</div>
+        <div class="weekday weekend">Sat</div>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Monthly roster calendar"></div>
+
+      <div class="legend">
+        <div class="legend-items">
+          <div class="legend-item">
+            <span class="swatch poya"></span>
+            <span>Poya Day (Yellow Highlight)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch today"></span>
+            <span>Today</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch entry"></span>
+            <span>Roster Entry</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch edited"></span>
+            <span>Edited Roster</span>
+          </div>
+        </div>
+        <span id="sourceFooterText">Source: Online Sri Lanka Gazette API with CBSL offline cache</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="dateModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" id="dateModal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-date-meta" id="modalWeekday">Day</div>
+          <h2 class="modal-title" id="modalTitle">Selected Date</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close popup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="poya-banner" id="modalPoyaBanner">
+          <div class="poya-banner-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="12" r="9"></circle>
+            </svg>
+          </div>
+          <div>
+            <strong id="modalPoyaName">Full Moon Poya Day</strong>
+            <span>Sri Lanka Public &amp; Bank Holiday</span>
+          </div>
+        </div>
+
+        <div class="entry-list">
+          <div class="section-label">Roster Entries for This Date</div>
+          <div id="modalEntriesContainer"></div>
+        </div>
+
+        <form class="form-grid" id="entryForm">
+          <div class="section-label" id="entryFormTitle">Add Quick Roster Entry</div>
+          <div class="editing-banner" id="editingBanner">
+            <span id="editingBannerText">Editing roster entry</span>
+            <button type="button" class="btn" id="cancelEditInlineBtn" style="padding: 4px 10px; font-size: 0.74rem;">Cancel</button>
+          </div>
+          <div class="field">
+            <label for="entryName">Employee</label>
+            <div class="employee-row">
+              <select id="entryName" required></select>
+              <button type="button" class="btn btn-add-emp-toggle" id="toggleNewEmpBtn">+ Add New</button>
+            </div>
+            <div class="new-employee-panel" id="newEmpPanel">
+              <input type="text" id="newEmpNameInput" placeholder="Enter new employee full name" maxlength="80">
+              <button type="button" class="btn btn-primary" id="addEmpConfirmBtn" style="padding: 8px 12px; font-size: 0.82rem;">Add</button>
+            </div>
+            <div class="field-error" id="newEmpError"></div>
+          </div>
+          <div class="field">
+            <label for="entryShift">Shift Code &amp; Time</label>
+            <select id="entryShift">
+              <option value="QADWB01">QADWB01 — 6.00am - 2.00pm</option>
+              <option value="QADWB02">QADWB02 — 2.00pm - 10.00pm</option>
+              <option value="QADWB03">QADWB03 — 10.00pm - 6.00am</option>
+              <option value="QADWB04">QADWB04 — 6.00am - 6.00pm</option>
+              <option value="QADWB05">QADWB05 — 6.00pm - 6.00am</option>
+              <option value="off">Off Day</option>
+              <option value="leave">Leave</option>
+            </select>
+            <div class="shift-time-hint" id="shiftTimeHint">Shift Time: 6.00am - 2.00pm (QADWB01)</div>
+          </div>
+          <div class="field off-slot-wrap" id="offSlotWrap">
+            <label for="offSlotSelect">Off Day Time Slot (Shown as "Not Working" in Main Report)</label>
+            <select id="offSlotSelect">
+              <option value="QADWB01">6.00am - 2.00pm (QADWB01)</option>
+              <option value="QADWB02">2.00pm - 10.00pm (QADWB02)</option>
+              <option value="QADWB03">10.00pm - 6.00am (QADWB03)</option>
+              <option value="QADWB04">6.00am - 6.00pm (QADWB04)</option>
+              <option value="QADWB05">6.00pm - 6.00am (QADWB05)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="entryNotes">Notes (Optional)</label>
+            <textarea id="entryNotes" placeholder="Add shift time or handover note" maxlength="240"></textarea>
+          </div>
+          <div class="field edited-by-wrap" id="editedByWrap">
+            <label for="editedByInput">Edited By (Required for Edit Record)</label>
+            <input type="text" id="editedByInput" list="editedByList" placeholder="Select or type who edited this shift" maxlength="80">
+            <datalist id="editedByList"></datalist>
+            <div class="field-error" id="editedByError"></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelModalBtn">Close</button>
+        <button type="submit" form="entryForm" class="btn btn-primary" id="saveEntryBtn">Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="empModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="empModalTitle">
+    <div class="modal" id="empModal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-date-meta">Company Staff</div>
+          <h2 class="modal-title" id="empModalTitle">Manage Employees</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeEmpModalBtn" aria-label="Close employees popup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="entry-list">
+          <div class="section-label">Active Employees</div>
+          <div id="empListContainer"></div>
+        </div>
+
+        <form class="form-grid" id="manageEmpForm">
+          <div class="section-label">Add New Employee</div>
+          <div class="field">
+            <label for="manageEmpNameInput">Full Name</label>
+            <div class="employee-row">
+              <input type="text" id="manageEmpNameInput" placeholder="Enter new employee name" maxlength="80" required>
+              <button type="submit" class="btn btn-primary">Add</button>
+            </div>
+            <div class="field-error" id="manageEmpError"></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" id="doneEmpModalBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dbModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="dbModalTitle">
+    <div class="modal" id="dbModal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-date-meta">Cloud Storage</div>
+          <h2 class="modal-title" id="dbModalTitle">Firebase Realtime Database</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeDbModalBtn" aria-label="Close database popup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="db-status-bar" id="dbModalStatusBar">
+          <span class="pill-dot sync-offline" id="dbModalStatusDot"></span>
+          <span id="dbModalStatusText">Not connected (saving locally in browser)</span>
+        </div>
+
+        <form class="form-grid" id="dbConfigForm" style="border-top: none; padding-top: 0;">
+          <div class="field">
+            <label for="dbUrlInput">Database URL</label>
+            <input type="url" id="dbUrlInput" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" required>
+          </div>
+          <div class="field">
+            <label for="dbAuthInput">Auth Token / Secret (Optional)</label>
+            <input type="password" id="dbAuthInput" placeholder="Leave blank if using test rules">
+          </div>
+          <div class="field-error" id="dbConfigError"></div>
+          <div class="db-actions-row">
+            <button type="submit" class="btn btn-primary" id="dbConnectBtn">Connect &amp; Sync</button>
+            <button type="button" class="btn" id="dbPushBtn" disabled>Push Local Data</button>
+            <button type="button" class="btn btn-danger" id="dbDisconnectBtn" disabled>Disconnect</button>
+          </div>
+        </form>
+
+        <div class="db-info-box">
+          <strong>Database paths used:</strong><br>
+          Roster shifts: <code>/rosterEntries/{YYYY-MM-DD}/{entryId}</code><br>
+          New employees: <code>/customEmployees</code><br>
+          Fixed names stay protected in the app while all added employees and shifts sync with Firebase.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn" id="doneDbModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="reportsModalTitle">
+    <div class="modal modal-wide" id="reportsModal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-date-meta" id="reportsMonthLabel">December 2026</div>
+          <h2 class="modal-title" id="reportsModalTitle">Roster Reports</h2>
+        </div>
+        <button type="button" class="modal-close" id="closeReportsModalBtn" aria-label="Close reports popup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="report-controls">
+          <div class="report-tabs" role="tablist" aria-label="Report type">
+            <button type="button" class="report-tab active" data-report-mode="first15">15th-Day Report (1–15)</button>
+            <button type="button" class="report-tab" data-report-mode="secondHalf">Detailed (16–End)</button>
+            <button type="button" class="report-tab" data-report-mode="main">Main Report (Full Month)</button>
+          </div>
+          <label class="report-toggle">
+            <input type="checkbox" id="includeShiftCodeChk">
+            <span>Include shift codes</span>
+          </label>
+        </div>
+
+        <div class="report-meta-line">
+          <span id="reportRangeSummary">Showing dates 1–15</span>
+          <span id="reportRuleSummary">Shows Off Day and (Leave) in red</span>
+        </div>
+
+        <div class="report-table-wrap" id="reportPreviewContainer"></div>
+      </div>
+
+      <div class="modal-footer" style="flex-wrap: wrap; justify-content: space-between;">
+        <button type="button" class="btn" id="doneReportsModalBtn">Close</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn" id="downloadXlsxBtn">Download Excel (.xlsx)</button>
+          <button type="button" class="btn btn-primary" id="downloadPdfBtn">Download PDF (.pdf)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const MONTHS = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+
+      const WEEKDAYS = [
+        "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+      ];
+
+      const SHIFTS = {
+        QADWB01: { code: "QADWB01", time: "6.00am - 2.00pm", css: "qadwb01" },
+        QADWB02: { code: "QADWB02", time: "2.00pm - 10.00pm", css: "qadwb02" },
+        QADWB03: { code: "QADWB03", time: "10.00pm - 6.00am", css: "qadwb03" },
+        QADWB04: { code: "QADWB04", time: "6.00am - 6.00pm", css: "qadwb04" },
+        QADWB05: { code: "QADWB05", time: "6.00pm - 6.00am", css: "qadwb05" },
+        off: { code: "Off Day", time: "Scheduled Off Day", css: "off" },
+        leave: { code: "Leave", time: "Employee Leave", css: "leave" },
+        QADWV01: { code: "QADWB01", time: "6.00am - 2.00pm", css: "qadwb01" },
+        QADWV02: { code: "QADWB02", time: "2.00pm - 10.00pm", css: "qadwb02" },
+        QADWV03: { code: "QADWB03", time: "10.00pm - 6.00am", css: "qadwb03" },
+        QADWV04: { code: "QADWB04", time: "6.00am - 6.00pm", css: "qadwb04" },
+        QADWV05: { code: "QADWB05", time: "6.00pm - 6.00am", css: "qadwb05" },
+        morning: { code: "QADWB01", time: "6.00am - 2.00pm", css: "morning" },
+        evening: { code: "QADWB02", time: "2.00pm - 10.00pm", css: "evening" },
+        night: { code: "QADWB03", time: "10.00pm - 6.00am", css: "night" }
+      };
+
+      function getShiftInfo(shiftKey) {
+        return SHIFTS[shiftKey] || { code: "QADWB01", time: "6.00am - 2.00pm", css: "qadwb01" };
+      }
+
+      const FALLBACK_POYA_DAYS = {
+        "2026-01-03": "Duruthu Full Moon Poya Day",
+        "2026-02-01": "Navam Full Moon Poya Day",
+        "2026-03-02": "Medin Full Moon Poya Day",
+        "2026-04-01": "Bak Full Moon Poya Day",
+        "2026-05-01": "Vesak Full Moon Poya Day",
+        "2026-05-30": "Adhi Poson Full Moon Poya Day",
+        "2026-06-29": "Poson Full Moon Poya Day",
+        "2026-07-29": "Esala Full Moon Poya Day",
+        "2026-08-27": "Nikini Full Moon Poya Day",
+        "2026-09-26": "Binara Full Moon Poya Day",
+        "2026-10-25": "Vap Full Moon Poya Day",
+        "2026-11-24": "Ill Full Moon Poya Day",
+        "2026-12-23": "Unduwap Full Moon Poya Day",
+        "2027-01-22": "Duruthu Full Moon Poya Day",
+        "2027-02-20": "Navam Full Moon Poya Day",
+        "2027-03-22": "Medin Full Moon Poya Day",
+        "2027-04-20": "Bak Full Moon Poya Day",
+        "2027-05-19": "Vesak Full Moon Poya Day",
+        "2027-06-18": "Poson Full Moon Poya Day",
+        "2027-07-18": "Esala Full Moon Poya Day",
+        "2027-08-16": "Nikini Full Moon Poya Day",
+        "2027-09-15": "Binara Full Moon Poya Day",
+        "2027-10-15": "Vap Full Moon Poya Day",
+        "2027-11-13": "Ill Full Moon Poya Day",
+        "2027-12-13": "Unduvap Full Moon Poya Day"
+      };
+
+      const FIXED_EMPLOYEES = [
+        "Champika Ruwan",
+        "Bhawantha Madumadawa",
+        "Pasidu Dhanushka"
+      ];
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAraf_g1IUy35nGpkzNb-3cX02P8IwwKKQ",
+        authDomain: "roster-plan-9e81b.firebaseapp.com",
+        databaseURL: "https://roster-plan-9e81b-default-rtdb.firebaseio.com",
+        projectId: "roster-plan-9e81b",
+        storageBucket: "roster-plan-9e81b.firebasestorage.app",
+        messagingSenderId: "275126977829",
+        appId: "1:275126977829:web:b9b175335b08a78c2086cc"
+      };
+
+      const YEARS = [2026, 2027, 2028];
+      const STORAGE_KEY = "roster_planner_entries_v1";
+      const POYA_CACHE_KEY = "roster_planner_poya_cache_v1";
+      const EMPLOYEES_STORAGE_KEY = "roster_planner_employees_v1";
+      const DB_CONFIG_KEY = "roster_planner_firebase_rtdb_v1";
+
+      const now = new Date();
+      const todayKey = formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      const defaultYear = YEARS.includes(now.getFullYear()) ? now.getFullYear() : 2026;
+      const defaultMonth = YEARS.includes(now.getFullYear()) ? now.getMonth() : 11;
+
+      const POYA_DAYS = Object.assign({}, FALLBACK_POYA_DAYS);
+      const cachedPoyaMeta = loadPoyaCache();
+      applyCachedPoyaDates(cachedPoyaMeta);
+
+      const initialDbConfig = loadDbConfig();
+
+      let state = {
+        year: defaultYear,
+        month: defaultMonth,
+        selectedDateKey: null,
+        editingEntryId: null,
+        reportMode: "first15",
+        entries: loadEntries(),
+        customEmployees: loadCustomEmployees(),
+        dbConfig: initialDbConfig,
+        dbConnected: false,
+        syncedYears: {},
+        poyaMetaByYear: cachedPoyaMeta.years || {}
+      };
+
+      const monthYearTitle = document.getElementById("monthYearTitle");
+      const monthSelect = document.getElementById("monthSelect");
+      const yearSelect = document.getElementById("yearSelect");
+      const calendarGrid = document.getElementById("calendarGrid");
+      const poyaCountText = document.getElementById("poyaCountText");
+      const entryCountText = document.getElementById("entryCountText");
+      const syncStatusDot = document.getElementById("syncStatusDot");
+      const syncStatusText = document.getElementById("syncStatusText");
+      const syncPoyaBtn = document.getElementById("syncPoyaBtn");
+      const syncBtnIcon = document.getElementById("syncBtnIcon");
+      const manageEmployeesBtn = document.getElementById("manageEmployeesBtn");
+      const employeeCountText = document.getElementById("employeeCountText");
+      const openReportsBtn = document.getElementById("openReportsBtn");
+      const dbSettingsBtn = document.getElementById("dbSettingsBtn");
+      const dbStatusDot = document.getElementById("dbStatusDot");
+      const dbStatusBtnText = document.getElementById("dbStatusBtnText");
+      const sourceFooterText = document.getElementById("sourceFooterText");
+      const prevMonthBtn = document.getElementById("prevMonthBtn");
+      const nextMonthBtn = document.getElementById("nextMonthBtn");
+      const todayBtn = document.getElementById("todayBtn");
+
+      const modalBackdrop = document.getElementById("dateModalBackdrop");
+      const modalWeekday = document.getElementById("modalWeekday");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalPoyaBanner = document.getElementById("modalPoyaBanner");
+      const modalPoyaName = document.getElementById("modalPoyaName");
+      const modalEntriesContainer = document.getElementById("modalEntriesContainer");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelModalBtn = document.getElementById("cancelModalBtn");
+      const entryForm = document.getElementById("entryForm");
+      const entryFormTitle = document.getElementById("entryFormTitle");
+      const editingBanner = document.getElementById("editingBanner");
+      const editingBannerText = document.getElementById("editingBannerText");
+      const cancelEditInlineBtn = document.getElementById("cancelEditInlineBtn");
+      const saveEntryBtn = document.getElementById("saveEntryBtn");
+      const editedByWrap = document.getElementById("editedByWrap");
+      const editedByInput = document.getElementById("editedByInput");
+      const editedByList = document.getElementById("editedByList");
+      const editedByError = document.getElementById("editedByError");
+      const entryNameInput = document.getElementById("entryName");
+      const toggleNewEmpBtn = document.getElementById("toggleNewEmpBtn");
+      const newEmpPanel = document.getElementById("newEmpPanel");
+      const newEmpNameInput = document.getElementById("newEmpNameInput");
+      const addEmpConfirmBtn = document.getElementById("addEmpConfirmBtn");
+      const newEmpError = document.getElementById("newEmpError");
+      const entryShiftSelect = document.getElementById("entryShift");
+      const shiftTimeHint = document.getElementById("shiftTimeHint");
+      const offSlotWrap = document.getElementById("offSlotWrap");
+      const offSlotSelect = document.getElementById("offSlotSelect");
+      const entryNotesInput = document.getElementById("entryNotes");
+
+      const empModalBackdrop = document.getElementById("empModalBackdrop");
+      const closeEmpModalBtn = document.getElementById("closeEmpModalBtn");
+      const doneEmpModalBtn = document.getElementById("doneEmpModalBtn");
+      const empListContainer = document.getElementById("empListContainer");
+      const manageEmpForm = document.getElementById("manageEmpForm");
+      const manageEmpNameInput = document.getElementById("manageEmpNameInput");
+      const manageEmpError = document.getElementById("manageEmpError");
+
+      const dbModalBackdrop = document.getElementById("dbModalBackdrop");
+      const closeDbModalBtn = document.getElementById("closeDbModalBtn");
+      const doneDbModalBtn = document.getElementById("doneDbModalBtn");
+      const dbModalStatusBar = document.getElementById("dbModalStatusBar");
+      const dbModalStatusDot = document.getElementById("dbModalStatusDot");
+      const dbModalStatusText = document.getElementById("dbModalStatusText");
+      const dbConfigForm = document.getElementById("dbConfigForm");
+      const dbUrlInput = document.getElementById("dbUrlInput");
+      const dbAuthInput = document.getElementById("dbAuthInput");
+      const dbConfigError = document.getElementById("dbConfigError");
+      const dbConnectBtn = document.getElementById("dbConnectBtn");
+      const dbPushBtn = document.getElementById("dbPushBtn");
+      const dbDisconnectBtn = document.getElementById("dbDisconnectBtn");
+
+      const reportsModalBackdrop = document.getElementById("reportsModalBackdrop");
+      const reportsMonthLabel = document.getElementById("reportsMonthLabel");
+      const closeReportsModalBtn = document.getElementById("closeReportsModalBtn");
+      const doneReportsModalBtn = document.getElementById("doneReportsModalBtn");
+      const includeShiftCodeChk = document.getElementById("includeShiftCodeChk");
+      const reportRangeSummary = document.getElementById("reportRangeSummary");
+      const reportRuleSummary = document.getElementById("reportRuleSummary");
+      const reportPreviewContainer = document.getElementById("reportPreviewContainer");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const downloadXlsxBtn = document.getElementById("downloadXlsxBtn");
+
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function pad(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function formatDateKey(year, monthIndex, day) {
+        return year + "-" + pad(monthIndex + 1) + "-" + pad(day);
+      }
+
+      function parseDateKey(key) {
+        const parts = key.split("-").map(Number);
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+        } catch (err) {
+          showToast("Saved for this session");
+        }
+      }
+
+      function loadCustomEmployees() {
+        try {
+          const raw = localStorage.getItem(EMPLOYEES_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(function (name) {
+            return typeof name === "string" && name.trim().length > 0;
+          }).map(function (name) {
+            return name.trim();
+          });
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveCustomEmployees() {
+        try {
+          localStorage.setItem(EMPLOYEES_STORAGE_KEY, JSON.stringify(state.customEmployees));
+        } catch (err) {
+          showToast("Employee saved for this session");
+        }
+      }
+
+      function normalizeDbUrl(rawUrl) {
+        const cleaned = String(rawUrl || "").trim().replace(/\/+$/, "");
+        if (!cleaned) return "";
+        if (!/^https:\/\//i.test(cleaned)) return "";
+        if (/(localhost|127\.0\.0\.1)/i.test(cleaned)) return "";
+        return cleaned;
+      }
+
+      function loadDbConfig() {
+        const defaultUrl = normalizeDbUrl(FIREBASE_CONFIG.databaseURL);
+        try {
+          const raw = localStorage.getItem(DB_CONFIG_KEY);
+          if (!raw) return { url: defaultUrl, auth: "" };
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return { url: defaultUrl, auth: "" };
+          const savedUrl = parsed.disconnected ? "" : normalizeDbUrl(parsed.url) || defaultUrl;
+          return {
+            url: savedUrl,
+            auth: typeof parsed.auth === "string" ? parsed.auth.trim() : "",
+            disconnected: Boolean(parsed.disconnected)
+          };
+        } catch (err) {
+          return { url: defaultUrl, auth: "" };
+        }
+      }
+
+      function saveDbConfig() {
+        try {
+          localStorage.setItem(DB_CONFIG_KEY, JSON.stringify(state.dbConfig));
+        } catch (err) {
+          return;
+        }
+      }
+
+      function buildDbEndpoint(path) {
+        const base = state.dbConfig.url;
+        if (!base) return "";
+        const cleanPath = String(path || "").replace(/^\/+/, "");
+        const suffix = state.dbConfig.auth ? "?auth=" + encodeURIComponent(state.dbConfig.auth) : "";
+        return base + "/" + cleanPath + ".json" + suffix;
+      }
+
+      function setDbStatus(mode, btnText, modalText) {
+        dbStatusDot.className = "pill-dot " + mode;
+        dbStatusBtnText.textContent = btnText;
+        dbModalStatusDot.className = "pill-dot " + mode;
+        dbModalStatusText.textContent = modalText;
+        dbModalStatusBar.className = "db-status-bar";
+        if (mode === "sync-live") {
+          dbModalStatusBar.classList.add("connected");
+        } else if (mode === "sync-error") {
+          dbModalStatusBar.classList.add("error");
+        }
+        const hasUrl = Boolean(state.dbConfig.url);
+        dbPushBtn.disabled = !hasUrl;
+        dbDisconnectBtn.disabled = !hasUrl;
+      }
+
+      function normalizeEntryRecord(item, fallbackId) {
+        const record = {
+          id: item.id || fallbackId,
+          name: String(item.name),
+          shift: item.shift || "QADWB01",
+          notes: item.notes ? String(item.notes) : ""
+        };
+        if (item.offSlot) {
+          record.offSlot = String(item.offSlot);
+        }
+        if (item.edited) {
+          record.edited = true;
+          record.editedBy = item.editedBy ? String(item.editedBy) : "Unknown";
+          record.editedAt = item.editedAt ? String(item.editedAt) : "";
+          if (item.previousShift) record.previousShift = String(item.previousShift);
+          if (item.previousName) record.previousName = String(item.previousName);
+          if (typeof item.previousNotes === "string") record.previousNotes = item.previousNotes;
+        }
+        return record;
+      }
+
+      function mapRemoteEntries(remoteObj) {
+        const mapped = {};
+        if (!remoteObj || typeof remoteObj !== "object") return mapped;
+        Object.keys(remoteObj).forEach(function (dateKey) {
+          const dayBucket = remoteObj[dateKey];
+          if (!dayBucket) return;
+          if (Array.isArray(dayBucket)) {
+            const list = dayBucket.filter(function (item) {
+              return item && typeof item === "object" && item.name;
+            }).map(function (item, idx) {
+              return normalizeEntryRecord(item, "entry_" + idx);
+            });
+            if (list.length > 0) mapped[dateKey] = list;
+          } else if (typeof dayBucket === "object") {
+            const list = Object.keys(dayBucket).map(function (entryId) {
+              const item = dayBucket[entryId];
+              if (!item || typeof item !== "object" || !item.name) return null;
+              return normalizeEntryRecord(item, entryId);
+            }).filter(Boolean);
+            if (list.length > 0) mapped[dateKey] = list;
+          }
+        });
+        return mapped;
+      }
+
+      function serializeEntriesForFirebase() {
+        const out = {};
+        Object.keys(state.entries).forEach(function (dateKey) {
+          const list = Array.isArray(state.entries[dateKey]) ? state.entries[dateKey] : [];
+          if (list.length === 0) return;
+          out[dateKey] = {};
+          list.forEach(function (item) {
+            out[dateKey][item.id] = normalizeEntryRecord(item, item.id);
+          });
+        });
+        return out;
+      }
+
+      function formatEditTimestamp(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return isoStr;
+        return d.toLocaleString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        });
+      }
+
+      async function pullFromFirebase(showMessage) {
+        if (!state.dbConfig.url) {
+          state.dbConnected = false;
+          setDbStatus("sync-offline", "DB: Local Only", "Not connected (saving locally in browser)");
+          return false;
+        }
+        setDbStatus("sync-loading", "DB: Syncing...", "Connecting to Firebase Realtime Database...");
+        try {
+          const [entriesRes, empRes] = await Promise.all([
+            fetchWithTimeout(buildDbEndpoint("rosterEntries"), 9000),
+            fetchWithTimeout(buildDbEndpoint("customEmployees"), 9000)
+          ]);
+          if (!entriesRes.ok || !empRes.ok) {
+            throw new Error("HTTP error " + entriesRes.status + " / " + empRes.status);
+          }
+          const remoteEntries = await entriesRes.json();
+          const remoteEmps = await empRes.json();
+          state.entries = mapRemoteEntries(remoteEntries);
+          if (Array.isArray(remoteEmps)) {
+            state.customEmployees = remoteEmps.filter(function (n) {
+              return typeof n === "string" && n.trim().length > 0;
+            }).map(function (n) {
+              return n.trim();
+            });
+          } else if (remoteEmps && typeof remoteEmps === "object") {
+            state.customEmployees = Object.values(remoteEmps).filter(function (n) {
+              return typeof n === "string" && n.trim().length > 0;
+            }).map(function (n) {
+              return n.trim();
+            });
+          } else {
+            state.customEmployees = [];
+          }
+          saveEntries();
+          saveCustomEmployees();
+          renderEmployeeSelect();
+          renderCalendar();
+          if (state.selectedDateKey) {
+            renderModalEntries(state.selectedDateKey);
+          }
+          state.dbConnected = true;
+          setDbStatus("sync-live", "DB: Firebase Live", "Connected to Firebase Realtime Database");
+          if (showMessage) {
+            showToast("Synced with Firebase");
+          }
+          return true;
+        } catch (err) {
+          state.dbConnected = false;
+          setDbStatus("sync-error", "DB: Error", "Could not connect. Check Database URL and rules.");
+          if (showMessage) {
+            showToast("Firebase connection failed");
+          }
+          return false;
+        }
+      }
+
+      async function pushEntryToFirebase(dateKey, entry) {
+        if (!state.dbConfig.url) return;
+        try {
+          const putRes = await fetch(buildDbEndpoint("rosterEntries/" + dateKey + "/" + entry.id), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry)
+          });
+          if (!putRes.ok) throw new Error("Write failed");
+          state.dbConnected = true;
+          setDbStatus("sync-live", "DB: Firebase Live", "Connected to Firebase Realtime Database");
+        } catch (err) {
+          state.dbConnected = false;
+          setDbStatus("sync-error", "DB: Sync Error", "Saved locally; Firebase write failed.");
+          showToast("Saved locally (Firebase write failed)");
+        }
+      }
+
+      async function deleteEntryFromFirebase(dateKey, entryId) {
+        if (!state.dbConfig.url) return;
+        try {
+          const delRes = await fetch(buildDbEndpoint("rosterEntries/" + dateKey + "/" + entryId), {
+            method: "DELETE"
+          });
+          if (!delRes.ok) throw new Error("Delete failed");
+          state.dbConnected = true;
+          setDbStatus("sync-live", "DB: Firebase Live", "Connected to Firebase Realtime Database");
+        } catch (err) {
+          state.dbConnected = false;
+          setDbStatus("sync-error", "DB: Sync Error", "Removed locally; Firebase delete failed.");
+          showToast("Removed locally (Firebase delete failed)");
+        }
+      }
+
+      async function pushEmployeesToFirebase() {
+        if (!state.dbConfig.url) return;
+        try {
+          const putRes = await fetch(buildDbEndpoint("customEmployees"), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.customEmployees)
+          });
+          if (!putRes.ok) throw new Error("Write failed");
+          state.dbConnected = true;
+          setDbStatus("sync-live", "DB: Firebase Live", "Connected to Firebase Realtime Database");
+        } catch (err) {
+          state.dbConnected = false;
+          setDbStatus("sync-error", "DB: Sync Error", "Saved locally; Firebase employee sync failed.");
+          showToast("Employee saved locally (Firebase sync failed)");
+        }
+      }
+
+      async function pushAllLocalToFirebase() {
+        if (!state.dbConfig.url) return;
+        setDbStatus("sync-loading", "DB: Uploading...", "Uploading local data to Firebase...");
+        try {
+          const [entriesRes, empRes] = await Promise.all([
+            fetch(buildDbEndpoint("rosterEntries"), {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(serializeEntriesForFirebase())
+            }),
+            fetch(buildDbEndpoint("customEmployees"), {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state.customEmployees)
+            })
+          ]);
+          if (!entriesRes.ok || !empRes.ok) {
+            throw new Error("Upload failed");
+          }
+          state.dbConnected = true;
+          setDbStatus("sync-live", "DB: Firebase Live", "Local data uploaded to Firebase");
+          showToast("Uploaded local data to Firebase");
+        } catch (err) {
+          state.dbConnected = false;
+          setDbStatus("sync-error", "DB: Upload Error", "Upload failed. Check URL and database rules.");
+          showToast("Could not upload to Firebase");
+        }
+      }
+
+      function openDbModal() {
+        dbUrlInput.value = state.dbConfig.url;
+        dbAuthInput.value = state.dbConfig.auth;
+        dbConfigError.textContent = "";
+        dbConfigError.classList.remove("visible");
+        if (state.dbConnected && state.dbConfig.url) {
+          setDbStatus("sync-live", "DB: Firebase Live", "Connected to Firebase Realtime Database");
+        } else if (state.dbConfig.url) {
+          setDbStatus("sync-error", "DB: Error", "Saved URL configured, waiting for successful sync.");
+        } else {
+          setDbStatus("sync-offline", "DB: Local Only", "Not connected (saving locally in browser)");
+        }
+        dbModalBackdrop.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDbModal() {
+        dbModalBackdrop.classList.remove("open");
+        if (!modalBackdrop.classList.contains("open") && !empModalBackdrop.classList.contains("open") && !reportsModalBackdrop.classList.contains("open")) {
+          document.body.style.overflow = "";
+        }
+      }
+
+      const SHIFT_ORDER = {
+        QADWB01: 1,
+        morning: 1,
+        QADWV01: 1,
+        QADWB02: 2,
+        evening: 2,
+        QADWV02: 2,
+        QADWB03: 3,
+        night: 3,
+        QADWV03: 3,
+        QADWB04: 4,
+        QADWV04: 4,
+        QADWB05: 5,
+        QADWV05: 5,
+        off: 6,
+        leave: 7
+      };
+
+      function getEntrySortOrder(entry) {
+        if (entry.shift === "off" && entry.offSlot && SHIFT_ORDER[entry.offSlot]) {
+          return SHIFT_ORDER[entry.offSlot];
+        }
+        return SHIFT_ORDER[entry.shift] || 9;
+      }
+
+      function buildReportRows(mode) {
+        const year = state.year;
+        const month = state.month;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const startDay = mode === "secondHalf" ? 16 : 1;
+        const endDay = mode === "first15" ? Math.min(15, daysInMonth) : daysInMonth;
+        const rows = [];
+
+        for (let day = startDay; day <= endDay; day++) {
+          const dateKey = formatDateKey(year, month, day);
+          const displayDate = year + "." + pad(month + 1) + "." + pad(day);
+          const poyaName = POYA_DAYS[dateKey] || "";
+          const dayEntries = Array.isArray(state.entries[dateKey]) ? state.entries[dateKey].slice() : [];
+          if (dayEntries.length === 0) continue;
+
+          dayEntries.sort(function (a, b) {
+            return getEntrySortOrder(a) - getEntrySortOrder(b);
+          });
+
+          let firstForDate = true;
+          dayEntries.forEach(function (entry) {
+            if (mode === "main" && entry.shift === "leave") {
+              return;
+            }
+            const info = getShiftInfo(entry.shift);
+            const isOff = entry.shift === "off";
+            const isLeave = entry.shift === "leave";
+            let shiftTime = info.time;
+            let shiftCode = info.code;
+            let employeeText = entry.name;
+            let rowType = "work";
+
+            if (isOff) {
+              const slotInfo = entry.offSlot ? getShiftInfo(entry.offSlot) : null;
+              shiftTime = slotInfo ? slotInfo.time : "-";
+              shiftCode = slotInfo ? slotInfo.code : "OFF";
+              if (mode === "main") {
+                employeeText = "Not Working";
+                rowType = "not-working";
+              } else {
+                employeeText = entry.name + " Off Day";
+                rowType = "off";
+              }
+            } else if (isLeave) {
+              shiftTime = "-";
+              shiftCode = "LEAVE";
+              employeeText = "(" + entry.name + " Leave)";
+              rowType = "leave";
+            } else if (entry.notes) {
+              employeeText = entry.name + " (" + entry.notes + ")";
+            }
+
+            const notesText = entry.edited
+              ? "Edited by " + (entry.editedBy || "Unknown")
+              : (isOff || isLeave ? (entry.notes || "") : "");
+
+            rows.push({
+              dateKey: dateKey,
+              dateLabel: firstForDate ? displayDate : "",
+              fullDate: displayDate,
+              shiftTime: shiftTime,
+              shiftCode: shiftCode,
+              employeeText: employeeText,
+              notes: notesText,
+              poya: poyaName,
+              rowType: rowType
+            });
+            firstForDate = false;
+          });
+        }
+
+        return {
+          rows: rows,
+          startDay: startDay,
+          endDay: endDay,
+          monthLabel: state.year + " " + MONTHS[state.month]
+        };
+      }
+
+      function renderReportPreview() {
+        const mode = state.reportMode;
+        const includeCodes = includeShiftCodeChk.checked;
+        const data = buildReportRows(mode);
+
+        reportsMonthLabel.textContent = data.monthLabel;
+        if (mode === "first15") {
+          reportRangeSummary.textContent = "15th-Day Report: Dates " + data.startDay + "–" + data.endDay;
+          reportRuleSummary.textContent = "Shows Off Day & (Leave) in red";
+        } else if (mode === "secondHalf") {
+          reportRangeSummary.textContent = "Detailed Report: Dates " + data.startDay + "–" + data.endDay;
+          reportRuleSummary.textContent = "Shows Off Day & (Leave) in red";
+        } else {
+          reportRangeSummary.textContent = "Main Report: Full Month (1–" + data.endDay + ")";
+          reportRuleSummary.textContent = "Off Days marked as Not Working; Leave omitted";
+        }
+
+        const tabs = reportsModalBackdrop.querySelectorAll("[data-report-mode]");
+        tabs.forEach(function (tab) {
+          tab.classList.toggle("active", tab.getAttribute("data-report-mode") === mode);
+        });
+
+        if (data.rows.length === 0) {
+          reportPreviewContainer.innerHTML = '<div class="report-empty">No roster entries found for this date range yet.</div>';
+          return;
+        }
+
+        let html = '<table class="report-table"><thead><tr>';
+        html += "<th>Date</th>";
+        html += "<th>Shift Time</th>";
+        if (includeCodes) html += "<th>Code</th>";
+        html += "<th>Employee / Status</th>";
+        html += "<th>Notes</th>";
+        html += "</tr></thead><tbody>";
+
+        data.rows.forEach(function (row) {
+          const trClass = row.rowType === "leave"
+            ? "report-leave-row"
+            : (row.poya ? "report-poya-row" : "");
+          const empClass = row.rowType === "off"
+            ? "report-off-cell"
+            : (row.rowType === "not-working" ? "report-not-working" : "");
+          const noteParts = [];
+          if (row.poya && row.dateLabel) noteParts.push("Poya: " + row.poya);
+          if (row.notes) noteParts.push(row.notes);
+
+          html += '<tr class="' + trClass + '">';
+          html += "<td><strong>" + escapeHtml(row.dateLabel) + "</strong></td>";
+          html += "<td>" + escapeHtml(row.shiftTime) + "</td>";
+          if (includeCodes) html += "<td>" + escapeHtml(row.shiftCode) + "</td>";
+          html += '<td class="' + empClass + '">' + escapeHtml(row.employeeText) + "</td>";
+          html += "<td>" + escapeHtml(noteParts.join(" | ")) + "</td>";
+          html += "</tr>";
+        });
+
+        html += "</tbody></table>";
+        reportPreviewContainer.innerHTML = html;
+      }
+
+      function getReportFileBase() {
+        const monthSlug = MONTHS[state.month].toLowerCase();
+        const modeSlug = state.reportMode === "main"
+          ? "main-report"
+          : (state.reportMode === "first15" ? "15th-day-report" : "mid-month-16-end-report");
+        return "roster-" + state.year + "-" + monthSlug + "-" + modeSlug;
+      }
+
+      function getReportTitle() {
+        if (state.reportMode === "main") {
+          return state.year + " " + MONTHS[state.month] + " - Main Roster Report";
+        }
+        if (state.reportMode === "first15") {
+          return state.year + " " + MONTHS[state.month] + " - 15th-Day Roster Report (1-15)";
+        }
+        return state.year + " " + MONTHS[state.month] + " - Detailed Roster Report (16-End)";
+      }
+
+      function downloadReportPdf() {
+        const data = buildReportRows(state.reportMode);
+        if (data.rows.length === 0) {
+          showToast("No entries in this report to export");
+          return;
+        }
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast("PDF library not loaded yet. Check internet connection.");
+          return;
+        }
+        const includeCodes = includeShiftCodeChk.checked;
+        const jsPDFCtor = window.jspdf.jsPDF;
+        const doc = new jsPDFCtor({ orientation: "portrait", unit: "pt", format: "a4" });
+        doc.setFontSize(15);
+        doc.text(getReportTitle(), 40, 42);
+        doc.setFontSize(9.5);
+        doc.setTextColor(100, 116, 139);
+        const subText = state.reportMode === "main"
+          ? "Off Days marked as Not Working | Generated " + new Date().toLocaleDateString("en-GB")
+          : "Detailed Internal Report (Off Days & Leave shown) | Generated " + new Date().toLocaleDateString("en-GB");
+        doc.text(subText, 40, 58);
+
+        const head = includeCodes
+          ? [["Date", "Shift Time", "Code", "Employee / Status", "Notes"]]
+          : [["Date", "Shift Time", "Employee / Status", "Notes"]];
+
+        const body = data.rows.map(function (row) {
+          const noteParts = [];
+          if (row.poya && row.dateLabel) noteParts.push(row.poya);
+          if (row.notes) noteParts.push(row.notes);
+          if (includeCodes) {
+            return [row.dateLabel, row.shiftTime, row.shiftCode, row.employeeText, noteParts.join(" | ")];
+          }
+          return [row.dateLabel, row.shiftTime, row.employeeText, noteParts.join(" | ")];
+        });
+
+        doc.autoTable({
+          head: head,
+          body: body,
+          startY: 74,
+          theme: "grid",
+          styles: { fontSize: 8.8, cellPadding: 5, textColor: [15, 23, 42] },
+          headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255], fontStyle: "bold" },
+          didParseCell: function (hookData) {
+            if (hookData.section !== "body") return;
+            const srcRow = data.rows[hookData.row.index];
+            if (!srcRow) return;
+            if (srcRow.poya) {
+              hookData.cell.styles.fillColor = [254, 249, 195];
+            }
+            if (srcRow.rowType === "leave") {
+              hookData.cell.styles.textColor = [185, 28, 28];
+              hookData.cell.styles.fontStyle = "bold";
+            } else if (srcRow.rowType === "off") {
+              const targetCol = includeCodes ? 3 : 2;
+              if (hookData.column.index === targetCol) {
+                hookData.cell.styles.textColor = [185, 28, 28];
+                hookData.cell.styles.fontStyle = "bold";
+              }
+            } else if (srcRow.rowType === "not-working") {
+              const targetCol = includeCodes ? 3 : 2;
+              if (hookData.column.index === targetCol) {
+                hookData.cell.styles.textColor = [71, 85, 105];
+                hookData.cell.styles.fontStyle = "italic";
+              }
+            }
+          }
+        });
+
+        doc.save(getReportFileBase() + ".pdf");
+        showToast("PDF report downloaded");
+      }
+
+      function downloadReportXlsx() {
+        const data = buildReportRows(state.reportMode);
+        if (data.rows.length === 0) {
+          showToast("No entries in this report to export");
+          return;
+        }
+        if (typeof XLSX === "undefined") {
+          showToast("Excel library not loaded yet. Check internet connection.");
+          return;
+        }
+        const includeCodes = includeShiftCodeChk.checked;
+        const header = includeCodes
+          ? ["Date", "Shift Time", "Code", "Employee / Status", "Poya Day", "Notes"]
+          : ["Date", "Shift Time", "Employee / Status", "Poya Day", "Notes"];
+
+        const aoa = [
+          [getReportTitle()],
+          [],
+          header
+        ];
+
+        data.rows.forEach(function (row) {
+          if (includeCodes) {
+            aoa.push([row.fullDate, row.shiftTime, row.shiftCode, row.employeeText, row.poya || "", row.notes || ""]);
+          } else {
+            aoa.push([row.fullDate, row.shiftTime, row.employeeText, row.poya || "", row.notes || ""]);
+          }
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!cols"] = includeCodes
+          ? [{ wch: 14 }, { wch: 20 }, { wch: 11 }, { wch: 30 }, { wch: 26 }, { wch: 26 }]
+          : [{ wch: 14 }, { wch: 20 }, { wch: 30 }, { wch: 26 }, { wch: 26 }];
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Roster Report");
+        XLSX.writeFile(wb, getReportFileBase() + ".xlsx");
+        showToast("Excel (.xlsx) report downloaded");
+      }
+
+      function openReportsModal() {
+        renderReportPreview();
+        reportsModalBackdrop.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeReportsModal() {
+        reportsModalBackdrop.classList.remove("open");
+        if (!modalBackdrop.classList.contains("open") && !empModalBackdrop.classList.contains("open") && !dbModalBackdrop.classList.contains("open")) {
+          document.body.style.overflow = "";
+        }
+      }
+
+      function getAllEmployees() {
+        const result = FIXED_EMPLOYEES.slice();
+        state.customEmployees.forEach(function (name) {
+          const exists = result.some(function (existing) {
+            return existing.toLowerCase() === name.toLowerCase();
+          });
+          if (!exists) {
+            result.push(name);
+          }
+        });
+        return result;
+      }
+
+      function renderEmployeeSelect(selectedName) {
+        const list = getAllEmployees();
+        entryNameInput.innerHTML = list.map(function (name) {
+          return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + "</option>";
+        }).join("");
+        if (selectedName && list.includes(selectedName)) {
+          entryNameInput.value = selectedName;
+        }
+        editedByList.innerHTML = list.map(function (name) {
+          return '<option value="' + escapeHtml(name) + '"></option>';
+        }).join("");
+        employeeCountText.textContent = "Employees (" + list.length + ")";
+      }
+
+      function addEmployeeByName(rawName) {
+        const cleaned = rawName.trim().replace(/\s+/g, " ");
+        if (!cleaned) {
+          return { ok: false, message: "Please enter an employee name." };
+        }
+        const exists = getAllEmployees().some(function (existing) {
+          return existing.toLowerCase() === cleaned.toLowerCase();
+        });
+        if (exists) {
+          return { ok: false, message: "This employee is already in the list." };
+        }
+        state.customEmployees.push(cleaned);
+        saveCustomEmployees();
+        pushEmployeesToFirebase();
+        renderEmployeeSelect(cleaned);
+        renderEmployeeManagerList();
+        return { ok: true, name: cleaned };
+      }
+
+      function renderEmployeeManagerList() {
+        const all = getAllEmployees();
+        empListContainer.innerHTML = all.map(function (name) {
+          const isFixed = FIXED_EMPLOYEES.some(function (fixed) {
+            return fixed.toLowerCase() === name.toLowerCase();
+          });
+          const actionHtml = isFixed
+            ? '<span class="emp-tag">Fixed</span>'
+            : '<button type="button" class="btn btn-danger" data-remove-emp="' + escapeHtml(name) + '" style="padding: 5px 10px; font-size: 0.76rem;">Remove</button>';
+          return (
+            '<div class="saved-item">' +
+              '<div class="saved-item-main">' +
+                '<div class="saved-item-title">' + escapeHtml(name) + "</div>" +
+                '<div class="saved-item-meta">' + (isFixed ? "Default company employee" : "Newly added employee") + "</div>" +
+              "</div>" +
+              actionHtml +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function openEmpModal() {
+        renderEmployeeManagerList();
+        manageEmpForm.reset();
+        manageEmpError.textContent = "";
+        manageEmpError.classList.remove("visible");
+        empModalBackdrop.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeEmpModal() {
+        empModalBackdrop.classList.remove("open");
+        if (!modalBackdrop.classList.contains("open")) {
+          document.body.style.overflow = "";
+        }
+      }
+
+      function loadPoyaCache() {
+        try {
+          const raw = localStorage.getItem(POYA_CACHE_KEY);
+          if (!raw) return { dates: {}, years: {} };
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return { dates: {}, years: {} };
+          return {
+            dates: parsed.dates && typeof parsed.dates === "object" ? parsed.dates : {},
+            years: parsed.years && typeof parsed.years === "object" ? parsed.years : {}
+          };
+        } catch (err) {
+          return { dates: {}, years: {} };
+        }
+      }
+
+      function applyCachedPoyaDates(cache) {
+        if (!cache || !cache.dates) return;
+        Object.keys(cache.dates).forEach(function (dateKey) {
+          POYA_DAYS[dateKey] = cache.dates[dateKey];
+        });
+      }
+
+      function savePoyaCache(year, yearMap, meta) {
+        Object.keys(POYA_DAYS).forEach(function (existingKey) {
+          if (existingKey.indexOf(year + "-") === 0) {
+            delete POYA_DAYS[existingKey];
+          }
+        });
+        Object.keys(yearMap).forEach(function (dateKey) {
+          POYA_DAYS[dateKey] = yearMap[dateKey];
+        });
+        state.poyaMetaByYear[String(year)] = meta;
+        try {
+          localStorage.setItem(POYA_CACHE_KEY, JSON.stringify({
+            dates: POYA_DAYS,
+            years: state.poyaMetaByYear
+          }));
+        } catch (err) {
+          return;
+        }
+      }
+
+      function setSyncStatus(mode, text, footerText) {
+        syncStatusDot.className = "pill-dot " + mode;
+        syncStatusText.textContent = text;
+        if (footerText) {
+          sourceFooterText.textContent = footerText;
+        }
+        if (mode === "sync-loading") {
+          syncBtnIcon.classList.add("spin");
+          syncPoyaBtn.disabled = true;
+        } else {
+          syncBtnIcon.classList.remove("spin");
+          syncPoyaBtn.disabled = false;
+        }
+      }
+
+      function fetchWithTimeout(url, timeoutMs) {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
+        return fetch(url, controller ? { signal: controller.signal } : {})
+          .finally(function () {
+            if (timer) clearTimeout(timer);
+          });
+      }
+
+      async function fetchFromNivadu(year) {
+        const response = await fetchWithTimeout("https://nivadu.sandaru.one/v1/" + year, 8000);
+        if (!response.ok) throw new Error("Nivadu unavailable");
+        const payload = await response.json();
+        const list = Array.isArray(payload.holidays) ? payload.holidays : [];
+        const yearMap = {};
+        list.forEach(function (item) {
+          if (item && item.poya === true && typeof item.date === "string" && typeof item.name === "string") {
+            yearMap[item.date] = item.name;
+          }
+        });
+        if (Object.keys(yearMap).length === 0) throw new Error("No Poya entries returned");
+        const sourceName = payload.meta && payload.meta.source ? payload.meta.source : "Sri Lanka Government Gazette";
+        const updatedAt = payload.meta && payload.meta.lastUpdated ? payload.meta.lastUpdated.slice(0, 10) : todayKey;
+        return {
+          yearMap: yearMap,
+          meta: {
+            provider: "nivadu.sandaru.one",
+            source: sourceName,
+            updatedAt: updatedAt,
+            syncedAt: new Date().toISOString()
+          }
+        };
+      }
+
+      async function fetchFromInduwara(year) {
+        const response = await fetchWithTimeout("https://induwara.lk/api/v1/holidays?year=" + year + "&type=public", 8000);
+        if (!response.ok) throw new Error("Induwara unavailable");
+        const payload = await response.json();
+        const list = payload && payload.data && Array.isArray(payload.data.holidays) ? payload.data.holidays : [];
+        const yearMap = {};
+        list.forEach(function (item) {
+          if (!item || typeof item.date !== "string" || typeof item.name !== "string") return;
+          if (/poya/i.test(item.name) && !/day following/i.test(item.name)) {
+            yearMap[item.date] = item.name;
+          }
+        });
+        if (Object.keys(yearMap).length === 0) throw new Error("No Poya entries returned");
+        const sourceName = payload.data && payload.data.source ? payload.data.source : "Sri Lanka Government Gazette";
+        const updatedAt = payload.data && payload.data.lastVerified ? payload.data.lastVerified : todayKey;
+        return {
+          yearMap: yearMap,
+          meta: {
+            provider: "induwara.lk",
+            source: sourceName,
+            updatedAt: updatedAt,
+            syncedAt: new Date().toISOString()
+          }
+        };
+      }
+
+      async function syncPoyaYear(year, force) {
+        const yearKey = String(year);
+        if (!force && state.syncedYears[yearKey]) {
+          const existingMeta = state.poyaMetaByYear[yearKey];
+          if (existingMeta) {
+            setSyncStatus(
+              "sync-live",
+              year + " Poya synced (" + existingMeta.provider + ")",
+              "Source: " + existingMeta.source + " via " + existingMeta.provider + " (verified " + existingMeta.updatedAt + ")"
+            );
+          }
+          return;
+        }
+
+        setSyncStatus("sync-loading", "Syncing " + year + " Poya dates...");
+
+        try {
+          let result;
+          try {
+            result = await fetchFromNivadu(year);
+          } catch (firstErr) {
+            result = await fetchFromInduwara(year);
+          }
+          savePoyaCache(year, result.yearMap, result.meta);
+          state.syncedYears[yearKey] = true;
+          renderCalendar();
+          if (state.selectedDateKey) {
+            openModal(state.selectedDateKey);
+          }
+          setSyncStatus(
+            "sync-live",
+            year + " Poya synced (" + result.meta.provider + ")",
+            "Source: " + result.meta.source + " via " + result.meta.provider + " (verified " + result.meta.updatedAt + ")"
+          );
+          if (force) {
+            showToast("Updated " + year + " Poya dates from internet");
+          }
+        } catch (err) {
+          const cachedMeta = state.poyaMetaByYear[yearKey];
+          const hasFallbackForYear = Object.keys(POYA_DAYS).some(function (k) {
+            return k.indexOf(year + "-") === 0;
+          });
+          if (cachedMeta) {
+            setSyncStatus(
+              "sync-offline",
+              year + " using cached web data",
+              "Offline: using cached " + year + " data from " + cachedMeta.provider
+            );
+          } else if (hasFallbackForYear) {
+            setSyncStatus(
+              "sync-offline",
+              year + " offline fallback (CBSL)",
+              "Live fetch unavailable; showing verified CBSL " + year + " Poya dates"
+            );
+          } else {
+            setSyncStatus(
+              "sync-offline",
+              year + " Poya dates unavailable online",
+              "No published online Poya data loaded for " + year + " yet"
+            );
+          }
+          if (force) {
+            showToast("Could not reach live API; using saved fallback");
+          }
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function populateSelectors() {
+        monthSelect.innerHTML = MONTHS.map(function (name, index) {
+          return '<option value="' + index + '">' + name + "</option>";
+        }).join("");
+
+        yearSelect.innerHTML = YEARS.map(function (year) {
+          return '<option value="' + year + '">' + year + "</option>";
+        }).join("");
+      }
+
+      function renderCalendar() {
+        const year = state.year;
+        const month = state.month;
+
+        monthYearTitle.textContent = MONTHS[month] + " " + year;
+        monthSelect.value = String(month);
+        yearSelect.value = String(year);
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const prevMonthDays = new Date(year, month, 0).getDate();
+        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+        let poyaCount = 0;
+        let monthEntryCount = 0;
+        let html = "";
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellYear = year;
+          let cellMonth = month;
+          let dayNum;
+          let isOtherMonth = false;
+
+          if (i < firstDay) {
+            dayNum = prevMonthDays - firstDay + 1 + i;
+            cellMonth = month - 1;
+            isOtherMonth = true;
+          } else if (i >= firstDay + daysInMonth) {
+            dayNum = i - (firstDay + daysInMonth) + 1;
+            cellMonth = month + 1;
+            isOtherMonth = true;
+          } else {
+            dayNum = i - firstDay + 1;
+          }
+
+          if (cellMonth < 0) {
+            cellMonth = 11;
+            cellYear -= 1;
+          } else if (cellMonth > 11) {
+            cellMonth = 0;
+            cellYear += 1;
+          }
+
+          const dateKey = formatDateKey(cellYear, cellMonth, dayNum);
+          const dayOfWeek = i % 7;
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          const poyaName = POYA_DAYS[dateKey] || "";
+          const isToday = dateKey === todayKey;
+          const entries = Array.isArray(state.entries[dateKey]) ? state.entries[dateKey] : [];
+          const hasEdited = entries.some(function (entry) {
+            return Boolean(entry && entry.edited);
+          });
+
+          if (!isOtherMonth && poyaName) {
+            poyaCount += 1;
+          }
+          if (!isOtherMonth) {
+            monthEntryCount += entries.length;
+          }
+
+          const classes = ["day-cell"];
+          if (isWeekend) classes.push("weekend");
+          if (isOtherMonth) classes.push("other-month");
+          if (poyaName) classes.push("is-poya");
+          if (hasEdited) classes.push("has-edited");
+          if (isToday) classes.push("is-today");
+
+          const ariaParts = [MONTHS[cellMonth] + " " + dayNum + ", " + cellYear];
+          if (poyaName) ariaParts.push(poyaName);
+          if (hasEdited) ariaParts.push("Edited roster");
+          if (entries.length > 0) ariaParts.push(entries.length + " roster entries");
+
+          html += '<button type="button" class="' + classes.join(" ") + '" data-date="' + dateKey + '" aria-label="' + escapeHtml(ariaParts.join(" - ")) + '">';
+          html += '<div class="day-header">';
+          html += '<span class="day-num">' + dayNum + "</span>";
+          if (poyaName || hasEdited) {
+            html += '<span class="day-badges">';
+            if (poyaName) {
+              html += '<span class="poya-icon">Poya</span>';
+            }
+            if (hasEdited) {
+              html += '<span class="edited-day-badge">Edited</span>';
+            }
+            html += "</span>";
+          }
+          html += "</div>";
+
+          if (poyaName) {
+            html += '<div class="poya-label">' + escapeHtml(poyaName) + "</div>";
+          }
+
+          if (entries.length > 0) {
+            html += '<div class="entries-preview">';
+            const visible = entries.slice(0, 2);
+            visible.forEach(function (entry) {
+              const info = getShiftInfo(entry.shift);
+              const firstName = String(entry.name).trim().split(/\s+/)[0] || entry.name;
+              const chipClasses = ["entry-chip", info.css];
+              if (entry.edited) chipClasses.push("is-edited");
+              const prefix = entry.edited ? "✎ " : "";
+              const tipParts = [entry.name + " · " + info.code + " (" + info.time + ")"];
+              if (entry.edited) {
+                tipParts.push("Edited by " + (entry.editedBy || "Unknown"));
+              }
+              html += '<div class="' + chipClasses.join(" ") + '" title="' + escapeHtml(tipParts.join(" | ")) + '">' + escapeHtml(prefix + info.code + " · " + firstName) + "</div>";
+            });
+            if (entries.length > 2) {
+              html += '<div class="entry-more">+' + (entries.length - 2) + " more</div>";
+            }
+            html += "</div>";
+          }
+
+          html += "</button>";
+        }
+
+        calendarGrid.innerHTML = html;
+        poyaCountText.textContent = poyaCount + (poyaCount === 1 ? " Poya Day" : " Poya Days");
+        entryCountText.textContent = monthEntryCount + (monthEntryCount === 1 ? " Entry" : " Entries");
+
+        prevMonthBtn.disabled = year === YEARS[0] && month === 0;
+        nextMonthBtn.disabled = year === YEARS[YEARS.length - 1] && month === 11;
+      }
+
+      function renderModalEntries(dateKey) {
+        const entries = Array.isArray(state.entries[dateKey]) ? state.entries[dateKey] : [];
+        if (entries.length === 0) {
+          modalEntriesContainer.innerHTML = '<div class="empty-entries">No roster entries added for this date yet.</div>';
+          return;
+        }
+
+        modalEntriesContainer.innerHTML = entries.map(function (entry) {
+          const info = getShiftInfo(entry.shift);
+          const displayTime = entry.shift === "off" && entry.offSlot ? getShiftInfo(entry.offSlot).time : info.time;
+          const timeHtml = '<div class="saved-item-meta"><strong>' + escapeHtml(displayTime) + "</strong></div>";
+          const noteHtml = entry.notes ? '<div class="saved-item-meta">' + escapeHtml(entry.notes) + "</div>" : "";
+          const editedPillHtml = entry.edited ? '<span class="edited-pill">Edited</span>' : "";
+          let auditHtml = "";
+          if (entry.edited) {
+            const parts = ["Edited by " + escapeHtml(entry.editedBy || "Unknown")];
+            const ts = formatEditTimestamp(entry.editedAt);
+            if (ts) parts.push("on " + escapeHtml(ts));
+            if (entry.previousShift && entry.previousShift !== entry.shift) {
+              const prevInfo = getShiftInfo(entry.previousShift);
+              parts.push("(was " + escapeHtml(prevInfo.code) + ")");
+            }
+            if (entry.previousName && entry.previousName !== entry.name) {
+              parts.push("(was " + escapeHtml(entry.previousName) + ")");
+            }
+            auditHtml = '<div class="edited-audit-line">' + parts.join(" ") + "</div>";
+          }
+          const cardClass = entry.edited ? "saved-item is-edited" : "saved-item";
+          return (
+            '<div class="' + cardClass + '">' +
+              '<div class="saved-item-main">' +
+                '<div class="saved-item-title">' +
+                  '<span class="shift-badge ' + info.css + '">' + escapeHtml(info.code) + "</span>" +
+                  escapeHtml(entry.name) +
+                  editedPillHtml +
+                "</div>" +
+                timeHtml +
+                noteHtml +
+                auditHtml +
+              "</div>" +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn" data-edit-id="' + escapeHtml(entry.id) + '" style="padding: 5px 10px; font-size: 0.76rem;">Edit</button>' +
+                '<button type="button" class="btn btn-danger" data-delete-id="' + escapeHtml(entry.id) + '" style="padding: 5px 10px; font-size: 0.76rem;">Remove</button>' +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function exitEditMode() {
+        state.editingEntryId = null;
+        entryFormTitle.textContent = "Add Quick Roster Entry";
+        editingBanner.classList.remove("visible");
+        editedByWrap.classList.remove("visible");
+        editedByInput.value = "";
+        editedByInput.required = false;
+        editedByError.textContent = "";
+        editedByError.classList.remove("visible");
+        saveEntryBtn.textContent = "Save Entry";
+        entryForm.reset();
+        updateShiftTimeHint();
+        renderEmployeeSelect();
+      }
+
+      function enterEditMode(entry) {
+        state.editingEntryId = entry.id;
+        renderEmployeeSelect(entry.name);
+        if (!getAllEmployees().includes(entry.name)) {
+          const opt = document.createElement("option");
+          opt.value = entry.name;
+          opt.textContent = entry.name;
+          entryNameInput.appendChild(opt);
+          entryNameInput.value = entry.name;
+        }
+        const matchedInfo = getShiftInfo(entry.shift);
+        const targetVal = ["QADWB01", "QADWB02", "QADWB03", "QADWB04", "QADWB05"].includes(matchedInfo.code)
+          ? matchedInfo.code
+          : (entry.shift === "leave" ? "leave" : "off");
+        entryShiftSelect.value = targetVal;
+        if (entry.offSlot && ["QADWB01", "QADWB02", "QADWB03", "QADWB04", "QADWB05"].includes(entry.offSlot)) {
+          offSlotSelect.value = entry.offSlot;
+        }
+        updateShiftTimeHint();
+        entryNotesInput.value = entry.notes || "";
+        entryFormTitle.textContent = "Edit Roster Entry";
+        editingBannerText.textContent = "Editing: " + entry.name + " (" + matchedInfo.code + ")";
+        editingBanner.classList.add("visible");
+        editedByWrap.classList.add("visible");
+        editedByInput.required = true;
+        editedByInput.value = entry.editedBy || "";
+        editedByError.textContent = "";
+        editedByError.classList.remove("visible");
+        saveEntryBtn.textContent = "Update Entry";
+        editedByInput.focus();
+      }
+
+      function openModal(dateKey) {
+        state.selectedDateKey = dateKey;
+        const dateObj = parseDateKey(dateKey);
+        const poyaName = POYA_DAYS[dateKey] || "";
+
+        modalWeekday.textContent = WEEKDAYS[dateObj.getDay()];
+        modalTitle.textContent = dateObj.getDate() + " " + MONTHS[dateObj.getMonth()] + " " + dateObj.getFullYear();
+
+        if (poyaName) {
+          modalPoyaName.textContent = poyaName;
+          modalPoyaBanner.classList.add("visible");
+        } else {
+          modalPoyaBanner.classList.remove("visible");
+        }
+
+        renderModalEntries(dateKey);
+        exitEditMode();
+        newEmpPanel.classList.remove("open");
+        newEmpNameInput.value = "";
+        newEmpError.textContent = "";
+        newEmpError.classList.remove("visible");
+        modalBackdrop.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+        document.body.style.overflow = "";
+        state.selectedDateKey = null;
+        state.editingEntryId = null;
+      }
+
+      function shiftMonth(delta) {
+        let newMonth = state.month + delta;
+        let newYear = state.year;
+
+        if (newMonth < 0) {
+          newMonth = 11;
+          newYear -= 1;
+        } else if (newMonth > 11) {
+          newMonth = 0;
+          newYear += 1;
+        }
+
+        if (!YEARS.includes(newYear)) {
+          return;
+        }
+
+        state.year = newYear;
+        state.month = newMonth;
+        renderCalendar();
+        syncPoyaYear(state.year, false);
+      }
+
+      calendarGrid.addEventListener("click", function (event) {
+        const cell = event.target.closest(".day-cell");
+        if (!cell) return;
+        const dateKey = cell.getAttribute("data-date");
+        if (!dateKey) return;
+        openModal(dateKey);
+      });
+
+      prevMonthBtn.addEventListener("click", function () {
+        shiftMonth(-1);
+      });
+
+      nextMonthBtn.addEventListener("click", function () {
+        shiftMonth(1);
+      });
+
+      todayBtn.addEventListener("click", function () {
+        state.year = defaultYear;
+        state.month = defaultMonth;
+        renderCalendar();
+        syncPoyaYear(state.year, false);
+      });
+
+      monthSelect.addEventListener("change", function () {
+        state.month = Number(monthSelect.value);
+        renderCalendar();
+      });
+
+      yearSelect.addEventListener("change", function () {
+        state.year = Number(yearSelect.value);
+        renderCalendar();
+        syncPoyaYear(state.year, false);
+      });
+
+      syncPoyaBtn.addEventListener("click", function () {
+        syncPoyaYear(state.year, true);
+      });
+
+      closeModalBtn.addEventListener("click", closeModal);
+      cancelModalBtn.addEventListener("click", closeModal);
+
+      modalBackdrop.addEventListener("click", function (event) {
+        if (event.target === modalBackdrop) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          if (reportsModalBackdrop.classList.contains("open")) {
+            closeReportsModal();
+          } else if (dbModalBackdrop.classList.contains("open")) {
+            closeDbModal();
+          } else if (empModalBackdrop.classList.contains("open")) {
+            closeEmpModal();
+          } else if (modalBackdrop.classList.contains("open")) {
+            closeModal();
+          }
+        }
+      });
+
+      openReportsBtn.addEventListener("click", openReportsModal);
+      closeReportsModalBtn.addEventListener("click", closeReportsModal);
+      doneReportsModalBtn.addEventListener("click", closeReportsModal);
+
+      reportsModalBackdrop.addEventListener("click", function (event) {
+        if (event.target === reportsModalBackdrop) {
+          closeReportsModal();
+        }
+      });
+
+      reportsModalBackdrop.addEventListener("click", function (event) {
+        const tab = event.target.closest("[data-report-mode]");
+        if (!tab) return;
+        state.reportMode = tab.getAttribute("data-report-mode");
+        renderReportPreview();
+      });
+
+      includeShiftCodeChk.addEventListener("change", renderReportPreview);
+      downloadPdfBtn.addEventListener("click", downloadReportPdf);
+      downloadXlsxBtn.addEventListener("click", downloadReportXlsx);
+
+      dbSettingsBtn.addEventListener("click", openDbModal);
+      closeDbModalBtn.addEventListener("click", closeDbModal);
+      doneDbModalBtn.addEventListener("click", closeDbModal);
+
+      dbModalBackdrop.addEventListener("click", function (event) {
+        if (event.target === dbModalBackdrop) {
+          closeDbModal();
+        }
+      });
+
+      dbConfigForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const url = normalizeDbUrl(dbUrlInput.value);
+        if (!url) {
+          dbConfigError.textContent = "Enter a valid HTTPS Firebase Realtime Database URL.";
+          dbConfigError.classList.add("visible");
+          dbUrlInput.focus();
+          return;
+        }
+        dbConfigError.textContent = "";
+        dbConfigError.classList.remove("visible");
+        state.dbConfig = {
+          url: url,
+          auth: dbAuthInput.value.trim(),
+          disconnected: false
+        };
+        saveDbConfig();
+        dbConnectBtn.disabled = true;
+        await pullFromFirebase(true);
+        dbConnectBtn.disabled = false;
+      });
+
+      dbPushBtn.addEventListener("click", function () {
+        pushAllLocalToFirebase();
+      });
+
+      dbDisconnectBtn.addEventListener("click", function () {
+        state.dbConfig = { url: "", auth: "", disconnected: true };
+        state.dbConnected = false;
+        saveDbConfig();
+        dbUrlInput.value = "";
+        dbAuthInput.value = "";
+        setDbStatus("sync-offline", "DB: Local Only", "Disconnected (local browser storage active)");
+        showToast("Disconnected from Firebase");
+      });
+
+      function updateShiftTimeHint() {
+        const info = getShiftInfo(entryShiftSelect.value);
+        if (entryShiftSelect.value === "off") {
+          shiftTimeHint.textContent = "Status: Off Day (shown as Not Working in Main Report)";
+          offSlotWrap.classList.add("visible");
+        } else if (entryShiftSelect.value === "leave") {
+          shiftTimeHint.textContent = "Status: Leave";
+          offSlotWrap.classList.remove("visible");
+        } else {
+          shiftTimeHint.textContent = "Shift Time: " + info.time + " (" + info.code + ")";
+          offSlotWrap.classList.remove("visible");
+        }
+      }
+
+      entryShiftSelect.addEventListener("change", updateShiftTimeHint);
+      cancelEditInlineBtn.addEventListener("click", exitEditMode);
+
+      toggleNewEmpBtn.addEventListener("click", function () {
+        const isOpen = newEmpPanel.classList.toggle("open");
+        newEmpError.textContent = "";
+        newEmpError.classList.remove("visible");
+        if (isOpen) {
+          newEmpNameInput.focus();
+        }
+      });
+
+      function handleInlineAddEmployee() {
+        const result = addEmployeeByName(newEmpNameInput.value);
+        if (!result.ok) {
+          newEmpError.textContent = result.message;
+          newEmpError.classList.add("visible");
+          newEmpNameInput.focus();
+          return;
+        }
+        newEmpError.textContent = "";
+        newEmpError.classList.remove("visible");
+        newEmpNameInput.value = "";
+        newEmpPanel.classList.remove("open");
+        showToast("Added " + result.name);
+      }
+
+      addEmpConfirmBtn.addEventListener("click", handleInlineAddEmployee);
+
+      newEmpNameInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          handleInlineAddEmployee();
+        }
+      });
+
+      manageEmployeesBtn.addEventListener("click", openEmpModal);
+      closeEmpModalBtn.addEventListener("click", closeEmpModal);
+      doneEmpModalBtn.addEventListener("click", closeEmpModal);
+
+      empModalBackdrop.addEventListener("click", function (event) {
+        if (event.target === empModalBackdrop) {
+          closeEmpModal();
+        }
+      });
+
+      manageEmpForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const result = addEmployeeByName(manageEmpNameInput.value);
+        if (!result.ok) {
+          manageEmpError.textContent = result.message;
+          manageEmpError.classList.add("visible");
+          manageEmpNameInput.focus();
+          return;
+        }
+        manageEmpError.textContent = "";
+        manageEmpError.classList.remove("visible");
+        manageEmpNameInput.value = "";
+        showToast("Added " + result.name);
+      });
+
+      empListContainer.addEventListener("click", function (event) {
+        const btn = event.target.closest("[data-remove-emp]");
+        if (!btn) return;
+        const nameToRemove = btn.getAttribute("data-remove-emp");
+        state.customEmployees = state.customEmployees.filter(function (name) {
+          return name !== nameToRemove;
+        });
+        saveCustomEmployees();
+        pushEmployeesToFirebase();
+        renderEmployeeSelect();
+        renderEmployeeManagerList();
+        showToast("Removed " + nameToRemove);
+      });
+
+      entryForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!state.selectedDateKey) return;
+
+        const name = entryNameInput.value.trim();
+        if (!name) {
+          entryNameInput.focus();
+          return;
+        }
+
+        const shift = entryShiftSelect.value;
+        const notes = entryNotesInput.value.trim();
+        const key = state.selectedDateKey;
+
+        if (!Array.isArray(state.entries[key])) {
+          state.entries[key] = [];
+        }
+
+        if (state.editingEntryId) {
+          const editedBy = editedByInput.value.trim().replace(/\s+/g, " ");
+          if (!editedBy) {
+            editedByError.textContent = "Please enter who edited this roster slot.";
+            editedByError.classList.add("visible");
+            editedByInput.focus();
+            return;
+          }
+          editedByError.textContent = "";
+          editedByError.classList.remove("visible");
+
+          const idx = state.entries[key].findIndex(function (item) {
+            return item.id === state.editingEntryId;
+          });
+          if (idx === -1) {
+            exitEditMode();
+            return;
+          }
+
+          const existing = state.entries[key][idx];
+          const updatedEntry = {
+            id: existing.id,
+            name: name,
+            shift: shift,
+            notes: notes,
+            edited: true,
+            editedBy: editedBy,
+            editedAt: new Date().toISOString(),
+            previousShift: existing.shift,
+            previousName: existing.name,
+            previousNotes: existing.notes || ""
+          };
+          if (shift === "off") {
+            updatedEntry.offSlot = offSlotSelect.value;
+          }
+
+          state.entries[key][idx] = updatedEntry;
+          saveEntries();
+          pushEntryToFirebase(key, updatedEntry);
+          exitEditMode();
+          renderModalEntries(key);
+          renderCalendar();
+          showToast("Roster updated (marked Edited)");
+          return;
+        }
+
+        const newEntry = {
+          id: "entry_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+          name: name,
+          shift: shift,
+          notes: notes
+        };
+        if (shift === "off") {
+          newEntry.offSlot = offSlotSelect.value;
+        }
+
+        state.entries[key].push(newEntry);
+
+        saveEntries();
+        pushEntryToFirebase(key, newEntry);
+        entryForm.reset();
+        updateShiftTimeHint();
+        renderModalEntries(key);
+        renderCalendar();
+        showToast("Roster entry added");
+      });
+
+      modalEntriesContainer.addEventListener("click", function (event) {
+        const editBtn = event.target.closest("[data-edit-id]");
+        if (editBtn && state.selectedDateKey) {
+          const editId = editBtn.getAttribute("data-edit-id");
+          const list = Array.isArray(state.entries[state.selectedDateKey]) ? state.entries[state.selectedDateKey] : [];
+          const target = list.find(function (item) {
+            return item.id === editId;
+          });
+          if (target) {
+            enterEditMode(target);
+          }
+          return;
+        }
+
+        const btn = event.target.closest("[data-delete-id]");
+        if (!btn || !state.selectedDateKey) return;
+
+        const id = btn.getAttribute("data-delete-id");
+        const key = state.selectedDateKey;
+        const list = Array.isArray(state.entries[key]) ? state.entries[key] : [];
+        state.entries[key] = list.filter(function (item) {
+          return item.id !== id;
+        });
+
+        if (state.editingEntryId === id) {
+          exitEditMode();
+        }
+
+        if (state.entries[key].length === 0) {
+          delete state.entries[key];
+        }
+
+        saveEntries();
+        deleteEntryFromFirebase(key, id);
+        renderModalEntries(key);
+        renderCalendar();
+        showToast("Entry removed");
+      });
+
+      populateSelectors();
+      renderEmployeeSelect();
+      renderCalendar();
+      syncPoyaYear(state.year, false);
+      if (state.dbConfig.url) {
+        pullFromFirebase(false);
+      }
+    })();
+  </script>
+</body>
+</html>
