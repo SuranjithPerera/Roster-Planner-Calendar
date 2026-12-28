@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Roster Planner Calendar</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -13,22 +13,24 @@
       --text:#0f172a;--sub:#64748b;--accent:#2563eb;--accent-h:#1d4ed8;--accent-s:#eff6ff;
       --poya:#fef08a;--poya-h:#fde047;--poya-b:#eab308;--poya-t:#713f12;--danger:#dc2626;
     }
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding:18px 14px 36px;line-height:1.45}
-    .app{max-width:1120px;margin:0 auto}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{max-width:100%;overflow-x:hidden}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);padding:18px 14px calc(36px + env(safe-area-inset-bottom));line-height:1.45}
+    .app{max-width:1120px;margin:0 auto;width:100%}
     .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
     .brand h1{font-size:1.3rem;font-weight:700}
     .brand p{font-size:.82rem;color:var(--sub)}
     .pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .pill,.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border-s);border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;color:var(--text)}
-    .btn{cursor:pointer;border-radius:10px;padding:8px 13px}
+    .pill,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--border-s);border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:600;color:var(--text);min-height:36px}
+    .btn{cursor:pointer;border-radius:10px;padding:8px 13px;min-height:38px}
     .btn:hover{background:var(--muted)}
-    .btn-pill{border-radius:999px;padding:6px 12px;font-size:.8rem}
+    .btn:active{transform:scale(.98)}
+    .btn-pill{border-radius:999px;padding:7px 12px;font-size:.8rem;min-height:36px}
     .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
     .btn-primary:hover{background:var(--accent-h)}
     .btn-danger{color:var(--danger);border-color:#fecaca}
     .btn-danger:hover{background:#fef2f2}
-    .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
     .dot.poya{background:#facc15;border:1px solid #ca8a04}
     .dot.entry{background:var(--accent)}
     .dot.live{background:#16a34a}
@@ -36,15 +38,15 @@
     .dot.off{background:#f59e0b}
     .dot.err{background:var(--danger)}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 25px -5px rgba(15,23,42,.08);overflow:hidden}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 25px -5px rgba(15,23,42,.08);overflow:hidden;width:100%}
     .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
     .nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .month-title{font-size:1.15rem;font-weight:700;min-width:155px}
-    select,input,textarea{font-family:inherit;font-size:.88rem;padding:8px 10px;border:1px solid var(--border-s);border-radius:10px;background:#fff;color:var(--text)}
-    .weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:var(--muted);border-bottom:1px solid var(--border)}
-    .weekday{padding:10px 6px;text-align:center;font-size:.74rem;font-weight:700;text-transform:uppercase;color:var(--sub)}
-    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border)}
-    .cell{background:#fff;min-height:102px;padding:8px;display:flex;flex-direction:column;gap:5px;border:none;text-align:left;cursor:pointer;font-family:inherit;color:inherit;width:100%}
+    .month-title{font-size:1.15rem;font-weight:700;min-width:140px}
+    select,input,textarea{font-family:inherit;font-size:.9rem;padding:9px 11px;border:1px solid var(--border-s);border-radius:10px;background:#fff;color:var(--text);min-height:40px}
+    .weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--muted);border-bottom:1px solid var(--border)}
+    .weekday{padding:10px 4px;text-align:center;font-size:.73rem;font-weight:700;text-transform:uppercase;color:var(--sub);overflow:hidden}
+    .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--border);width:100%}
+    .cell{background:#fff;min-height:102px;min-width:0;padding:8px;display:flex;flex-direction:column;gap:5px;border:none;text-align:left;cursor:pointer;font-family:inherit;color:inherit;width:100%;overflow:hidden}
     .cell:hover{background:#f1f5f9}
     .cell.other{background:#f8fafc;color:#94a3b8}
     .cell.poya{background:var(--poya);box-shadow:inset 0 0 0 1.5px var(--poya-b);color:var(--poya-t)}
@@ -53,16 +55,16 @@
     .cell.poya.edited{background:var(--poya);box-shadow:inset 0 0 0 1.5px var(--poya-b),inset 0 -4px 0 0 #9333ea}
     .cell.today{box-shadow:inset 0 0 0 2.5px var(--accent)}
     .cell.today.edited{box-shadow:inset 0 0 0 2.5px var(--accent),inset 0 -4px 0 0 #9333ea}
-    .chead{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%}
-    .num{font-size:.9rem;font-weight:700;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center}
+    .chead{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;min-width:0}
+    .num{font-size:.9rem;font-weight:700;width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;flex-shrink:0}
     .cell.today .num{background:var(--accent);color:#fff}
-    .badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
-    .badge{font-size:.6rem;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:999px}
+    .badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+    .badge{font-size:.58rem;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:999px;line-height:1.2}
     .badge.poya{background:#eab308;color:#422006}
     .badge.ed{background:#9333ea;color:#fff}
-    .poya-lbl{font-size:.69rem;font-weight:700;line-height:1.2}
-    .chips{margin-top:auto;display:flex;flex-direction:column;gap:3px;width:100%}
-    .chip{font-size:.67rem;font-weight:600;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent}
+    .poya-lbl{font-size:.69rem;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .chips{margin-top:auto;display:flex;flex-direction:column;gap:3px;width:100%;min-width:0}
+    .chip{font-size:.66rem;font-weight:600;padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;max-width:100%}
     .chip.qadwb01{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
     .chip.qadwb02{background:#ffedd5;color:#c2410c;border-color:#fed7aa}
     .chip.qadwb03{background:#ede9fe;color:#5b21b6;border-color:#ddd6fe}
@@ -71,56 +73,104 @@
     .chip.off{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
     .chip.leave{background:#fee2e2;color:#991b1b;border-color:#fecaca}
     .chip.ed{border-left:3px solid #9333ea}
-    .legend{display:flex;flex-wrap:wrap;gap:14px;padding:11px 18px;background:var(--muted);border-top:1px solid var(--border);font-size:.79rem;color:#475569}
+    .more-lbl{font-size:.64rem;color:var(--sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .legend{display:flex;flex-wrap:wrap;gap:12px 16px;padding:11px 16px;background:var(--muted);border-top:1px solid var(--border);font-size:.79rem;color:#475569}
     .lg{display:inline-flex;align-items:center;gap:6px}
-    .sw{width:13px;height:13px;border-radius:4px;display:inline-block}
+    .sw{width:13px;height:13px;border-radius:4px;display:inline-block;flex-shrink:0}
     .sw.poya{background:var(--poya);border:1.5px solid var(--poya-b)}
     .sw.today{background:#fff;border:2.5px solid var(--accent)}
     .sw.entry{background:var(--accent-s);border:1.5px solid #93c5fd}
     .sw.ed{background:#f3e8ff;border:1.5px solid #9333ea}
-    .backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:14px;z-index:1000}
+    .backdrop{position:fixed;inset:0;background:rgba(15,23,42,.52);display:none;align-items:center;justify-content:center;padding:14px;z-index:1000}
     .backdrop.open{display:flex}
-    .modal{background:#fff;width:100%;max-width:490px;max-height:90vh;border-radius:16px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 48px -12px rgba(15,23,42,.25)}
-    .modal.wide{max-width:780px}
+    .modal{background:#fff;width:100%;max-width:500px;max-height:90dvh;border-radius:16px;border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 48px -12px rgba(15,23,42,.28)}
+    .modal.wide{max-width:790px}
     .mhead{padding:15px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
     .mmeta{font-size:.75rem;font-weight:700;text-transform:uppercase;color:var(--accent)}
     .mtitle{font-size:1.12rem;font-weight:700}
-    .mbody{padding:16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-    .mfoot{padding:12px 18px;border-top:1px solid var(--border);background:var(--muted);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .mbody{padding:16px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;flex:1}
+    .mfoot{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--muted);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     .poya-banner{display:none;background:var(--poya);border:1.5px solid var(--poya-b);color:var(--poya-t);padding:10px 12px;border-radius:10px;font-weight:700;font-size:.88rem}
     .poya-banner.show{display:block}
     .sec{font-size:.74rem;font-weight:700;text-transform:uppercase;color:var(--sub)}
-    .item{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:10px;background:var(--muted);border:1px solid var(--border)}
+    .item{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:var(--muted);border:1px solid var(--border)}
     .item.ed{background:#faf5ff;border-color:#d8b4fe}
-    .item-title{font-size:.88rem;font-weight:600}
-    .item-meta{font-size:.76rem;color:var(--sub);margin-top:2px}
-    .audit{font-size:.74rem;color:#6b21a8;font-weight:600;margin-top:3px}
-    .actions{display:flex;flex-direction:column;gap:4px}
-    .form{display:grid;gap:10px;border-top:1px solid var(--border);padding-top:12px}
-    .field{display:flex;flex-direction:column;gap:4px}
-    .field label{font-size:.78rem;font-weight:600;color:#334155}
+    .item-main{min-width:0;flex:1}
+    .item-title{font-size:.9rem;font-weight:600;word-break:break-word}
+    .item-meta{font-size:.78rem;color:var(--sub);margin-top:2px;word-break:break-word}
+    .audit{font-size:.75rem;color:#6b21a8;font-weight:600;margin-top:4px;word-break:break-word}
+    .actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+    .actions .btn{padding:7px 12px;font-size:.78rem;min-height:36px}
+    .form{display:grid;gap:12px;border-top:1px solid var(--border);padding-top:12px}
+    .field{display:flex;flex-direction:column;gap:5px}
+    .field label{font-size:.8rem;font-weight:600;color:#334155}
     .row{display:flex;gap:8px;align-items:center}
     .row select,.row input{flex:1;min-width:0}
-    .hint{font-size:.76rem;font-weight:600;color:var(--accent);background:var(--accent-s);border:1px solid #bfdbfe;border-radius:8px;padding:5px 9px}
-    .err{font-size:.75rem;color:var(--danger);font-weight:600;display:none}
+    .hint{font-size:.77rem;font-weight:600;color:var(--accent);background:var(--accent-s);border:1px solid #bfdbfe;border-radius:8px;padding:6px 10px}
+    .err{font-size:.76rem;color:var(--danger);font-weight:600;display:none}
     .err.show{display:block}
     .hide{display:none!important}
-    .edit-bar{background:#f3e8ff;border:1.5px solid #c084fc;color:#581c87;padding:7px 11px;border-radius:9px;font-size:.79rem;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+    .edit-bar{background:#f3e8ff;border:1.5px solid #c084fc;color:#581c87;padding:8px 12px;border-radius:9px;font-size:.8rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
     .rtabs{display:flex;flex-wrap:wrap;gap:6px}
-    .rtab{border:1px solid var(--border-s);background:#fff;padding:6px 11px;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer}
+    .rtab{border:1px solid var(--border-s);background:#fff;padding:8px 12px;border-radius:999px;font-size:.78rem;font-weight:600;cursor:pointer;min-height:36px}
     .rtab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-    .rtbl-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:360px}
-    table{width:100%;border-collapse:collapse;font-size:.82rem;text-align:left}
-    th{position:sticky;top:0;background:#f1f5f9;padding:9px 10px;border-bottom:1px solid var(--border-s);font-size:.73rem;text-transform:uppercase}
-    td{padding:7px 10px;border-bottom:1px solid var(--border)}
+    .rtbl-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;-webkit-overflow-scrolling:touch;max-height:360px}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;text-align:left;min-width:460px}
+    th{position:sticky;top:0;background:#f1f5f9;padding:9px 10px;border-bottom:1px solid var(--border-s);font-size:.72rem;text-transform:uppercase;white-space:nowrap}
+    td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
     tr.r-poya td{background:#fefce8}
     tr.r-leave td{color:#b91c1c;font-weight:600}
     td.r-off{color:#b91c1c;font-weight:600}
     td.r-nw{color:#475569;font-weight:700;font-style:italic}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:.82rem;font-weight:600;display:none;z-index:1200}
+    .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-size:.83rem;font-weight:600;display:none;z-index:1200;max-width:calc(100vw - 28px);text-align:center}
     .toast.show{display:block}
-    @media(max-width:720px){.cell{min-height:70px;padding:5px}.poya-lbl{font-size:.6rem}.chip{font-size:.58rem}}
-    @media(max-width:480px){.poya-lbl{display:none}.cell{min-height:58px}}
+    @media(max-width:720px){
+      body{padding:12px 8px calc(28px + env(safe-area-inset-bottom))}
+      .brand h1{font-size:1.15rem}
+      .toolbar{padding:12px}
+      .cell{min-height:74px;padding:5px 4px;gap:3px}
+      .num{font-size:.82rem;width:23px;height:23px}
+      .poya-lbl{font-size:.58rem}
+      .chip{font-size:.58rem;padding:2px 4px}
+      .badge{font-size:.52rem;padding:1px 4px}
+      .legend{padding:10px 12px;font-size:.74rem;gap:10px 12px}
+    }
+    @media(max-width:520px){
+      select,input,textarea{font-size:16px}
+      .toolbar{flex-direction:column;align-items:stretch}
+      .nav{width:100%}
+      .month-title{min-width:0;flex:1;font-size:1.05rem}
+      .select-nav{display:grid;grid-template-columns:1fr 110px;width:100%;gap:8px}
+      .select-nav select{width:100%;min-width:0}
+      .backdrop{align-items:flex-end;padding:0}
+      .modal,.modal.wide{max-width:100%;max-height:92dvh;border-radius:18px 18px 0 0;border-bottom:none}
+      .mhead{padding:14px 16px}
+      .mbody{padding:14px 16px}
+      .mfoot{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+      .mfoot .btn{flex:1}
+      .item{flex-direction:column;align-items:stretch}
+      .actions{flex-direction:row;width:100%}
+      .actions .btn{flex:1;min-height:40px}
+      .emp-add-row{flex-direction:column;align-items:stretch}
+      .emp-add-row .btn{width:100%}
+      .rtabs{width:100%}
+      .rtab{flex:1 1 auto;text-align:center}
+      .rep-foot-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+      .rep-foot-actions .btn{width:100%}
+    }
+    @media(max-width:480px){
+      .pills{gap:6px}
+      .pill,.btn-pill{padding:6px 10px;font-size:.74rem;min-height:34px}
+      .weekday{font-size:.66rem;padding:8px 2px}
+      .cell{min-height:60px;padding:4px 3px}
+      .chead{flex-direction:column;align-items:flex-start;gap:2px}
+      .badges{justify-content:flex-start;gap:2px}
+      .badge{font-size:0;width:7px;height:7px;padding:0;border-radius:50%}
+      .poya-lbl{display:none}
+      .chip{font-size:.55rem;padding:1px 3px}
+      .more-lbl{font-size:.54rem}
+      .card{border-radius:12px}
+    }
   </style>
 </head>
 <body>
@@ -137,20 +187,20 @@
         <button type="button" class="btn btn-pill" id="empBtn">Employees (3)</button>
         <button type="button" class="btn btn-pill" id="repBtn">Reports</button>
         <button type="button" class="btn btn-pill" id="dbBtn"><span class="dot off" id="dbDot"></span><span id="dbText">DB: Connecting</span></button>
-        <button type="button" class="btn btn-pill" id="syncBtn">Sync Poya Dates</button>
+        <button type="button" class="btn btn-pill" id="syncBtn">Sync Poya</button>
       </div>
     </header>
     <main class="card">
       <div class="toolbar">
         <div class="nav">
-          <button type="button" class="btn" id="prevBtn">&lt;</button>
-          <button type="button" class="btn" id="nextBtn">&gt;</button>
+          <button type="button" class="btn" id="prevBtn" aria-label="Previous month">&lt;</button>
+          <button type="button" class="btn" id="nextBtn" aria-label="Next month">&gt;</button>
           <div class="month-title" id="monthTitle"></div>
           <button type="button" class="btn" id="todayBtn">Today</button>
         </div>
-        <div class="nav">
-          <select id="monthSel"></select>
-          <select id="yearSel"></select>
+        <div class="nav select-nav">
+          <select id="monthSel" aria-label="Select month"></select>
+          <select id="yearSel" aria-label="Select year"></select>
         </div>
       </div>
       <div class="weekdays">
@@ -179,10 +229,10 @@
         <div id="mEntries" style="display:flex;flex-direction:column;gap:8px"></div>
         <form class="form" id="entryForm">
           <div class="sec" id="formTitle">Add Roster Entry</div>
-          <div class="edit-bar hide" id="editBar"><span id="editBarTxt"></span><button type="button" class="btn" id="cancelEditBtn" style="padding:3px 9px;font-size:.72rem">Cancel</button></div>
+          <div class="edit-bar hide" id="editBar"><span id="editBarTxt"></span><button type="button" class="btn" id="cancelEditBtn" style="padding:4px 10px;font-size:.75rem;min-height:32px">Cancel</button></div>
           <div class="field">
             <label for="empSel">Employee</label>
-            <div class="row">
+            <div class="row emp-add-row">
               <select id="empSel" required></select>
               <button type="button" class="btn" id="toggleNewEmp">+ Add New</button>
             </div>
@@ -285,19 +335,19 @@
       <div class="mbody">
         <div class="row" style="flex-wrap:wrap;justify-content:space-between">
           <div class="rtabs">
-            <button type="button" class="rtab active" data-rm="first15">15th-Day Report (1–15)</button>
+            <button type="button" class="rtab active" data-rm="first15">15th-Day (1–15)</button>
             <button type="button" class="rtab" data-rm="secondHalf">Detailed (16–End)</button>
-            <button type="button" class="rtab" data-rm="main">Main Report (Full Month)</button>
+            <button type="button" class="rtab" data-rm="main">Main (Full Month)</button>
           </div>
-          <label class="lg" style="font-size:.8rem;font-weight:600;cursor:pointer"><input type="checkbox" id="repCodeChk">Include shift codes</label>
+          <label class="lg" style="font-size:.82rem;font-weight:600;cursor:pointer;min-height:36px"><input type="checkbox" id="repCodeChk" style="width:18px;height:18px;min-height:18px">Include shift codes</label>
         </div>
         <div class="rtbl-wrap" id="repPreview"></div>
       </div>
       <div class="mfoot" style="justify-content:space-between">
         <button type="button" class="btn" id="doneRepBtn">Close</button>
-        <div class="row">
-          <button type="button" class="btn" id="dlXlsxBtn">Download Excel (.xlsx)</button>
-          <button type="button" class="btn btn-primary" id="dlPdfBtn">Download PDF (.pdf)</button>
+        <div class="row rep-foot-actions">
+          <button type="button" class="btn" id="dlXlsxBtn">Excel (.xlsx)</button>
+          <button type="button" class="btn btn-primary" id="dlPdfBtn">PDF (.pdf)</button>
         </div>
       </div>
     </div>
@@ -427,7 +477,7 @@
       function renderEmpList(){
         $("empList").innerHTML=allEmp().map(n=>{
           const fx=FIXED_EMP.some(f=>f.toLowerCase()===n.toLowerCase());
-          return `<div class="item"><div><div class="item-title">${esc(n)}</div><div class="item-meta">${fx?"Fixed employee":"Added employee"}</div></div>${fx?'<span class="badge">Fixed</span>':`<button type="button" class="btn btn-danger" data-rem-emp="${esc(n)}" style="padding:4px 9px;font-size:.74rem">Remove</button>`}</div>`;
+          return `<div class="item"><div class="item-main"><div class="item-title">${esc(n)}</div><div class="item-meta">${fx?"Fixed employee":"Added employee"}</div></div>${fx?'<span class="badge" style="background:#e2e8f0;color:#334155;font-size:.66rem;padding:3px 8px">Fixed</span>':`<button type="button" class="btn btn-danger" data-rem-emp="${esc(n)}" style="padding:6px 12px;font-size:.76rem">Remove</button>`}</div>`;
         }).join("");
       }
       function addEmp(raw){
@@ -449,12 +499,12 @@
           const k=fkey(cy,cm,d),pn=POYA[k]||"",es=state.entries[k]||[],ed=es.some(x=>x.edited);
           if(!ot&&pn)pc++;if(!ot)ec+=es.length;
           const cls=["cell"];if(ot)cls.push("other");if(pn)cls.push("poya");if(ed)cls.push("edited");if(k===todayKey)cls.push("today");
-          h+=`<button type="button" class="${cls.join(" ")}" data-d="${k}"><div class="chead"><span class="num">${d}</span><span class="badges">${pn?'<span class="badge poya">Poya</span>':""}${ed?'<span class="badge ed">Edited</span>':""}</span></div>`;
+          h+=`<button type="button" class="${cls.join(" ")}" data-d="${k}" aria-label="${esc(MONTHS[cm]+" "+d+", "+cy+(pn?" - "+pn:"")+(ed?" - Edited":""))}"><div class="chead"><span class="num">${d}</span><span class="badges">${pn?'<span class="badge poya" title="Poya Day">Poya</span>':""}${ed?'<span class="badge ed" title="Edited">Edited</span>':""}</span></div>`;
           if(pn)h+=`<div class="poya-lbl">${esc(pn)}</div>`;
           if(es.length){
             h+='<div class="chips">';
             es.slice(0,2).forEach(e=>{const s=sInfo(e.shift),fn=e.name.split(/\s+/)[0];h+=`<div class="chip ${s.css}${e.edited?" ed":""}">${esc((e.edited?"✎ ":"")+s.code+" · "+fn)}</div>`});
-            if(es.length>2)h+=`<div class="item-meta">+${es.length-2} more</div>`;
+            if(es.length>2)h+=`<div class="more-lbl">+${es.length-2} more</div>`;
             h+="</div>";
           }
           h+="</button>";
@@ -472,7 +522,7 @@
         $("mEntries").innerHTML=es.map(e=>{
           const s=sInfo(e.shift),tm=e.shift==="off"&&e.offSlot?sInfo(e.offSlot).time:s.time;
           const edLine=e.edited?`<div class="audit">Edited by ${esc(e.editedBy||"Unknown")}${e.editedAt?" · "+esc(new Date(e.editedAt).toLocaleString("en-GB")):""}${e.previousShift&&e.previousShift!==e.shift?" (was "+esc(sInfo(e.previousShift).code)+")":""}</div>`:"";
-          return `<div class="item${e.edited?" ed":""}"><div><div class="item-title"><span class="chip ${s.css}">${esc(s.code)}</span> ${esc(e.name)}${e.edited?' <span class="badge ed">Edited</span>':""}</div><div class="item-meta"><strong>${esc(tm)}</strong>${e.notes?" · "+esc(e.notes):""}</div>${edLine}</div><div class="actions"><button type="button" class="btn" data-edit="${esc(e.id)}" style="padding:4px 9px;font-size:.74rem">Edit</button><button type="button" class="btn btn-danger" data-del="${esc(e.id)}" style="padding:4px 9px;font-size:.74rem">Remove</button></div></div>`;
+          return `<div class="item${e.edited?" ed":""}"><div class="item-main"><div class="item-title"><span class="chip ${s.css}">${esc(s.code)}</span> ${esc(e.name)}${e.edited?' <span class="badge ed">Edited</span>':""}</div><div class="item-meta"><strong>${esc(tm)}</strong>${e.notes?" · "+esc(e.notes):""}</div>${edLine}</div><div class="actions"><button type="button" class="btn" data-edit="${esc(e.id)}">Edit</button><button type="button" class="btn btn-danger" data-del="${esc(e.id)}">Remove</button></div></div>`;
         }).join("");
       }
       function resetEdit(){
@@ -481,12 +531,16 @@
         $("editedByErr").classList.remove("show");$("saveEntryBtn").textContent="Save Entry";
         $("entryForm").reset();updateHint();renderEmpSel();
       }
+      function closeAllModals(){
+        ["dateModal","empModal","dbModal","repModal"].forEach(id=>$(id).classList.remove("open"));
+        document.body.style.overflow="";
+      }
       function openDate(k){
         state.sel=k;const p=k.split("-").map(Number),dt=new Date(p[0],p[1]-1,p[2]);
         $("mWeek").textContent=DAYS[dt.getDay()];$("mDate").textContent=p[2]+" "+MONTHS[p[1]-1]+" "+p[0];
         $("mPoya").textContent=POYA[k]||"";$("mPoya").classList.toggle("show",Boolean(POYA[k]));
         renderModalEntries(k);resetEdit();$("newEmpBox").classList.add("hide");$("newEmpErr").classList.remove("show");
-        $("dateModal").classList.add("open");
+        $("dateModal").classList.add("open");document.body.style.overflow="hidden";
       }
       function buildRep(mode){
         const dim=new Date(state.y,state.m+1,0).getDate(),sd=mode==="secondHalf"?16:1,ed=mode==="first15"?Math.min(15,dim):dim,rows=[];
@@ -557,7 +611,7 @@
       $("yearSel").onchange=()=>{state.y=Number($("yearSel").value);renderCal();syncPoya(state.y,false)};
       $("syncBtn").onclick=()=>syncPoya(state.y,true);
       $("shiftSel").onchange=updateHint;
-      $("closeDateBtn").onclick=$("cancelDateBtn").onclick=()=>$("dateModal").classList.remove("open");
+      $("closeDateBtn").onclick=$("cancelDateBtn").onclick=closeAllModals;
       $("cancelEditBtn").onclick=resetEdit;
       $("toggleNewEmp").onclick=()=>$("newEmpBox").classList.toggle("hide");
       $("saveNewEmpBtn").onclick=()=>{const r=addEmp($("newEmpIn").value);if(!r.ok){$("newEmpErr").textContent=r.msg;$("newEmpErr").classList.add("show");return}$("newEmpErr").classList.remove("show");$("newEmpIn").value="";$("newEmpBox").classList.add("hide");toast("Added "+r.name)};
@@ -594,18 +648,20 @@
           if(state.editId===id)resetEdit();lsSet(K_ENT,state.entries);delEntry(k,id);renderModalEntries(k);renderCal();toast("Entry removed");
         }
       };
-      $("empBtn").onclick=()=>{renderEmpList();$("empErr").classList.remove("show");$("empModal").classList.add("open")};
-      $("closeEmpBtn").onclick=()=>$("empModal").classList.remove("open");
+      $("empBtn").onclick=()=>{renderEmpList();$("empErr").classList.remove("show");$("empModal").classList.add("open");document.body.style.overflow="hidden"};
+      $("closeEmpBtn").onclick=closeAllModals;
       $("empForm").onsubmit=e=>{e.preventDefault();const r=addEmp($("empIn").value);if(!r.ok){$("empErr").textContent=r.msg;$("empErr").classList.add("show");return}$("empErr").classList.remove("show");$("empIn").value="";toast("Added "+r.name)};
       $("empList").onclick=e=>{const b=e.target.closest("[data-rem-emp]");if(!b)return;const nm=b.getAttribute("data-rem-emp");state.customEmp=state.customEmp.filter(x=>x!==nm);lsSet(K_EMP,state.customEmp);putEmp();renderEmpSel();renderEmpList()};
-      $("dbBtn").onclick=()=>{$("dbUrlIn").value=state.db.url;$("dbAuthIn").value=state.db.auth;$("dbModal").classList.add("open")};
-      $("closeDbBtn").onclick=()=>$("dbModal").classList.remove("open");
+      $("dbBtn").onclick=()=>{$("dbUrlIn").value=state.db.url;$("dbAuthIn").value=state.db.auth;$("dbModal").classList.add("open");document.body.style.overflow="hidden"};
+      $("closeDbBtn").onclick=closeAllModals;
       $("dbForm").onsubmit=e=>{e.preventDefault();state.db={url:$("dbUrlIn").value.trim().replace(/\/+$/,""),auth:$("dbAuthIn").value.trim(),disconnected:false};lsSet(K_DB,state.db);pullDb(true)};
       $("dbPushBtn").onclick=async()=>{if(!state.db.url)return;try{await Promise.all([fetch(dbUrl("rosterEntries"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(toFbMap())}),fetch(dbUrl("customEmployees"),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(state.customEmp)})]);setDbUi("live","DB: Firebase Live");toast("Uploaded local data")}catch{setDbUi("err","DB: Error");toast("Upload failed")}};
       $("dbDiscBtn").onclick=()=>{state.db={url:"",auth:"",disconnected:true};lsSet(K_DB,state.db);setDbUi("off","DB: Local Only");toast("Disconnected")};
-      $("repBtn").onclick=()=>{renderRep();$("repModal").classList.add("open")};
-      $("closeRepBtn").onclick=$("doneRepBtn").onclick=()=>$("repModal").classList.remove("open");
+      $("repBtn").onclick=()=>{renderRep();$("repModal").classList.add("open");document.body.style.overflow="hidden"};
+      $("closeRepBtn").onclick=$("doneRepBtn").onclick=closeAllModals;
       $("repModal").onclick=e=>{const t=e.target.closest("[data-rm]");if(t){state.rm=t.getAttribute("data-rm");renderRep()}};
+      ["dateModal","empModal","dbModal","repModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target===$(id))closeAllModals()}));
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAllModals()});
       $("repCodeChk").onchange=renderRep;
       $("dlPdfBtn").onclick=dlPdf;
       $("dlXlsxBtn").onclick=dlXlsx;
