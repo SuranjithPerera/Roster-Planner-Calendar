@@ -1337,21 +1337,49 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     mSel.innerHTML = MONTHS.map((m,i) => `<option value="${i}">${m}</option>`).join("");
     ySel.innerHTML = [2026,2027,2028].map(y => `<option value="${y}">${y}</option>`).join("");
 
-    const sSel = document.getElementById("shiftSelect");
-    sSel.innerHTML = SHIFTS.map(s => `<option value="${s.code}">${escapeHtml(s.label)}</option>`).join("");
-
     const oSel = document.getElementById("offSlotSelect");
     oSel.innerHTML = `<option value="">Not specified</option>` +
       SHIFTS.filter(s => s.type === "work").map(s => `<option value="${s.code}">${escapeHtml(s.label)}</option>`).join("");
   }
 
-  function refreshEmployeeSelects(selectedName){
+  function refreshDayDropdowns(editingId, keepEmp, keepShift){
     const list = allEmployees();
-    const sel = document.getElementById("empSelect");
-    sel.innerHTML = list.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("") +
+    const dayList = selectedDate ? getDayEntries(selectedDate) : [];
+    const usedEmps = new Set();
+    const usedShifts = new Set();
+
+    dayList.forEach(item => {
+      if(editingId && item.id === editingId) return;
+      if(item.name) usedEmps.add(item.name.trim().toLowerCase());
+      const code = normalizeCode(item.shift);
+      if(code !== "off" && code !== "leave") usedShifts.add(code);
+    });
+
+    const availEmps = list.filter(n => !usedEmps.has(n.trim().toLowerCase()));
+    const empSel = document.getElementById("empSelect");
+    empSel.innerHTML = availEmps.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("") +
       `<option value="__NEW__">+ Add New Employee</option>`;
-    if(selectedName && list.includes(selectedName)) sel.value = selectedName;
+    if(keepEmp && availEmps.includes(keepEmp)){
+      empSel.value = keepEmp;
+    }else if(availEmps.length){
+      empSel.value = availEmps[0];
+    }else{
+      empSel.value = "__NEW__";
+    }
+
     document.getElementById("empDatalist").innerHTML = list.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+
+    const availShifts = SHIFTS.filter(s => s.type !== "work" || !usedShifts.has(s.code));
+    const shiftSel = document.getElementById("shiftSelect");
+    shiftSel.innerHTML = availShifts.map(s => `<option value="${s.code}">${escapeHtml(s.label)}</option>`).join("");
+    if(keepShift && availShifts.some(s => s.code === keepShift)){
+      shiftSel.value = keepShift;
+    }else if(availShifts.length){
+      shiftSel.value = availShifts[0].code;
+    }
+
+    document.getElementById("offSlotWrap").classList.toggle("hidden", shiftSel.value !== "off");
+    document.getElementById("inlineAddWrap").classList.toggle("hidden", empSel.value !== "__NEW__");
   }
 
   function renderCalendar(){
@@ -1434,11 +1462,8 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     document.getElementById("editedByInput").required = false;
     document.getElementById("editedByInput").value = "";
     document.getElementById("entryNotes").value = "";
-    document.getElementById("shiftSelect").value = "QADWB01";
     document.getElementById("offSlotSelect").value = "";
-    document.getElementById("offSlotWrap").classList.add("hidden");
-    document.getElementById("inlineAddWrap").classList.add("hidden");
-    refreshEmployeeSelects();
+    refreshDayDropdowns("", "", "");
   }
 
   function openDayModal(dateKey){
@@ -1542,10 +1567,8 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     document.getElementById("editedByWrap").classList.remove("hidden");
     document.getElementById("editedByInput").required = true;
     document.getElementById("editedByInput").value = userDisplayName();
-    refreshEmployeeSelects(e.name);
     const code = normalizeCode(e.shift);
-    document.getElementById("shiftSelect").value = code;
-    document.getElementById("offSlotWrap").classList.toggle("hidden", code !== "off");
+    refreshDayDropdowns(entryId, e.name, code);
     document.getElementById("offSlotSelect").value = e.offSlot ? normalizeCode(e.offSlot) : "";
     document.getElementById("entryNotes").value = e.notes || "";
   }
@@ -1556,7 +1579,16 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     if(Object.keys(entries[selectedDate]).length === 0) delete entries[selectedDate];
     lsSet(LS_KEYS.entries, entries);
     pushEntryToFirebase(selectedDate, entryId, null);
-    if(document.getElementById("editingEntryId").value === entryId) resetEntryForm();
+    const currentEditing = document.getElementById("editingEntryId").value;
+    if(currentEditing === entryId){
+      resetEntryForm();
+    }else{
+      refreshDayDropdowns(
+        currentEditing,
+        document.getElementById("empSelect").value,
+        document.getElementById("shiftSelect").value
+      );
+    }
     renderDayEntries();
     renderCalendar();
     showToast("Entry deleted.", "ok");
@@ -1574,6 +1606,20 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     const offSlot = shiftCode === "off" ? document.getElementById("offSlotSelect").value : "";
     const notes = document.getElementById("entryNotes").value.trim();
     const editingId = document.getElementById("editingEntryId").value;
+
+    const existingList = getDayEntries(selectedDate);
+    const dupEmp = existingList.some(item => item.id !== editingId && item.name.trim().toLowerCase() === empSel.trim().toLowerCase());
+    if(dupEmp){
+      showToast(empSel + " is already added to this date.", "err");
+      return;
+    }
+    if(shiftCode !== "off" && shiftCode !== "leave"){
+      const dupShift = existingList.some(item => item.id !== editingId && normalizeCode(item.shift) === shiftCode);
+      if(dupShift){
+        showToast(shiftCode + " is already assigned on this date.", "err");
+        return;
+      }
+    }
 
     if(!entries[selectedDate]) entries[selectedDate] = {};
 
@@ -1630,7 +1676,11 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     customEmployees.push(clean);
     lsSet(LS_KEYS.customEmps, customEmployees);
     pushEmployeesToFirebase();
-    refreshEmployeeSelects(clean);
+    refreshDayDropdowns(
+      document.getElementById("editingEntryId").value,
+      clean,
+      document.getElementById("shiftSelect").value
+    );
     renderEmployeeList();
     showToast("Added " + clean + ".", "ok");
     return true;
@@ -1651,7 +1701,11 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
         customEmployees.splice(i, 1);
         lsSet(LS_KEYS.customEmps, customEmployees);
         pushEmployeesToFirebase();
-        refreshEmployeeSelects();
+        refreshDayDropdowns(
+          document.getElementById("editingEntryId").value,
+          document.getElementById("empSelect").value,
+          document.getElementById("shiftSelect").value
+        );
         renderEmployeeList();
         showToast("Employee removed.", "ok");
       });
@@ -2198,7 +2252,7 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     manualToken = lsGet(LS_KEYS.dbToken, "");
 
     initSelectors();
-    refreshEmployeeSelects();
+    refreshDayDropdowns("", "", "");
     bindEvents();
 
     const saved = lsGet(LS_KEYS.auth, null);
