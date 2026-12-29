@@ -6,7 +6,7 @@
 <title>Roster Planner Calendar</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
 :root{
   --bg:#f4f6f9;
@@ -23,10 +23,10 @@
   --edited-border:#a855f7;
   --edited-text:#6b21a8;
   --edited-accent:#9333ea;
-  --off-bg:#f1f5f9;
-  --off-text:#475569;
-  --leave-bg:#fee2e2;
-  --leave-text:#991b1b;
+  --off-bg:#fffbeb;
+  --off-text:#b45309;
+  --leave-bg:#fef2f2;
+  --leave-text:#dc2626;
   --danger:#dc2626;
   --success:#16a34a;
   --radius:12px;
@@ -224,7 +224,7 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
 .swatch{width:12px;height:12px;border-radius:3px;border:1px solid transparent;flex-shrink:0;}
 .swatch.poya{background:var(--poya-bg);border-color:var(--poya-border);}
 .swatch.edited{background:var(--edited-bg);border-color:var(--edited-border);}
-.swatch.off{background:var(--off-bg);border-color:#94a3b8;}
+.swatch.off{background:var(--off-bg);border-color:#d97706;}
 .swatch.leave{background:var(--leave-bg);border-color:#ef4444;}
 
 .cal-card{
@@ -331,16 +331,15 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
   text-overflow:ellipsis;
   white-space:nowrap;
 }
-.chip.off{background:var(--off-bg);color:var(--off-text);border-left-color:#64748b;}
+.chip.off{background:var(--off-bg);color:var(--off-text);border-left-color:#d97706;}
 .chip.leave{background:var(--leave-bg);color:var(--leave-text);border-left-color:#ef4444;}
 .chip.is-edited{background:#faf5ff;color:var(--edited-text);border-left-color:var(--edited-accent);}
 .more-chip{font-size:10px;color:var(--muted);font-weight:600;padding-left:2px;}
 .micro-dots{display:none;flex-wrap:wrap;gap:3px;margin-top:2px;}
 .mdot{width:7px;height:7px;border-radius:999px;background:var(--primary);}
-.mdot.off{background:#64748b;}
+.mdot.off{background:#d97706;}
 .mdot.leave{background:#ef4444;}
 .mdot.edited{background:var(--edited-accent);}
-.micro-count{font-size:10px;font-weight:700;color:var(--muted);margin-top:auto;}
 
 .modal-backdrop{
   position:fixed;
@@ -364,7 +363,7 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
   flex-direction:column;
   overflow:hidden;
 }
-.modal.wide{max-width:760px;}
+.modal.wide{max-width:860px;}
 .modal-head{
   display:flex;
   align-items:center;
@@ -441,8 +440,8 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
   align-items:flex-start;
   gap:10px;
 }
-.entry-card.off{border-left-color:#64748b;background:#f8fafc;}
-.entry-card.leave{border-left-color:#ef4444;background:#fef2f2;}
+.entry-card.off{border-left-color:#d97706;background:var(--off-bg);}
+.entry-card.leave{border-left-color:#ef4444;background:var(--leave-bg);}
 .entry-card.is-edited{border-left-color:var(--edited-accent);background:#faf5ff;}
 .entry-info{min-width:0;flex:1;}
 .entry-title{font-weight:700;font-size:14px;color:var(--text);}
@@ -475,13 +474,42 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
   cursor:pointer;
 }
 .tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:8px;}
-.report-table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px;}
-.report-table th,.report-table td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
-.report-table th{background:#f8fafc;font-weight:700;color:#334155;white-space:nowrap;}
-.report-table tr.row-off td{color:#475569;}
-.report-table tr.row-leave td,.red-text{color:#dc2626;font-weight:600;}
-.report-table tr.row-edited td:first-child{border-left:3px solid var(--edited-accent);}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cbd5e1;border-radius:8px;}
+.report-table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px;}
+.report-table th,.report-table td{padding:7px 9px;border:1px solid #cbd5e1;text-align:left;vertical-align:middle;}
+.report-table th{background:#2563eb;color:#fff;font-weight:700;white-space:nowrap;border-color:#1d4ed8;}
+.report-table th.center-col,.report-table td.center-col{text-align:center;}
+.report-table tr.day-spacer td{
+  height:10px;
+  padding:0;
+  background:#f1f5f9;
+  border-left:none;
+  border-right:none;
+  border-top:1px solid #94a3b8;
+  border-bottom:1px solid #94a3b8;
+}
+.report-table td.date-cell{
+  font-weight:700;
+  white-space:nowrap;
+  color:var(--text);
+  text-align:center;
+  vertical-align:middle;
+  background:#ffffff;
+}
+.report-table tr.row-off-hl td:not(.date-cell){
+  color:var(--off-text);
+  background:var(--off-bg);
+  font-weight:600;
+}
+.report-table tr.row-leave-hl td:not(.date-cell){
+  color:var(--leave-text);
+  background:var(--leave-bg);
+  font-weight:700;
+}
+.report-table tr.row-edited td:not(.date-cell):last-child{
+  color:var(--edited-text);
+  font-weight:600;
+}
 .check-line{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;cursor:pointer;}
 .check-line input{width:16px;height:16px;min-height:16px;}
 
@@ -770,20 +798,12 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
       </div>
       <label class="check-line">
         <input type="checkbox" id="chkIncludeCodes">
-        <span>Include shift codes (e.g. - QADWB01)</span>
+        <span>Include shift codes as a separate column (e.g. - QADWB01)</span>
       </label>
       <div id="reportMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
       <div class="table-wrap">
         <table class="report-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Time Slot</th>
-              <th>Employee / Status</th>
-              <th>Notes</th>
-              <th>Edited</th>
-            </tr>
-          </thead>
+          <thead id="reportHead"></thead>
           <tbody id="reportBody"></tbody>
         </table>
       </div>
@@ -1638,11 +1658,11 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     });
   }
 
-  function buildReportRows(kind, includeCodes){
+  function buildReportGroups(kind){
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     const startDay = kind === "secondHalf" ? 16 : 1;
     const endDay = kind === "first15" ? Math.min(15, daysInMonth) : daysInMonth;
-    const rows = [];
+    const groups = [];
 
     for(let d = startDay; d <= endDay; d++){
       const key = fmtDate(viewYear, viewMonth, d);
@@ -1658,6 +1678,7 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
         return ao - bo;
       });
 
+      const dayRows = [];
       sorted.forEach(e => {
         const code = normalizeCode(e.shift);
         const isOff = code === "off";
@@ -1665,6 +1686,7 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
 
         if(kind === "main" && isLeave) return;
 
+        let shiftCodeOut = "";
         let slotLabel = "";
         let empLabel = e.name;
         let rowType = "work";
@@ -1672,66 +1694,100 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
         if(isOff){
           const offCode = e.offSlot ? normalizeCode(e.offSlot) : "";
           const offTime = offCode ? shiftTime(offCode) : "";
+          shiftCodeOut = offCode || "";
           if(kind === "main"){
-            slotLabel = offTime ? (includeCodes ? offCode + " (" + offTime + ")" : offTime) : "Not Working";
+            slotLabel = offTime || "Not Working";
             empLabel = "Not Working";
           }else{
-            slotLabel = offTime ? (includeCodes ? offCode + " (" + offTime + ")" : offTime) : "Off Day";
+            slotLabel = offTime || "Off Day";
             empLabel = e.name + " - Off Day";
           }
           rowType = "off";
         }else if(isLeave){
+          shiftCodeOut = "";
           slotLabel = "Leave";
           empLabel = "(" + e.name + " Leave)";
           rowType = "leave";
         }else{
-          const t = shiftTime(code);
-          slotLabel = includeCodes ? code + " (" + t + ")" : t;
+          shiftCodeOut = code;
+          slotLabel = shiftTime(code);
         }
 
-        rows.push({
+        const isOffHighlight = rowType === "off" || /\boff\s*day\b/i.test(e.notes || "");
+
+        dayRows.push({
           date: key,
+          shiftCode: shiftCodeOut,
           slot: slotLabel,
           employee: empLabel,
           notes: e.notes || "",
           edited: e.edited ? ("Edited by " + (e.editedBy || "unknown")) : "",
           type: rowType,
+          isOffHighlight: isOffHighlight,
+          isLeaveHighlight: rowType === "leave",
           isEdited: !!e.edited
         });
       });
+
+      if(dayRows.length){
+        groups.push({ date: key, rows: dayRows });
+      }
     }
-    return rows;
+    return groups;
+  }
+
+  function reportHeaders(includeCodes){
+    return includeCodes
+      ? ["Date", "Shift Code", "Time Slot", "Employee / Status", "Notes", "Edited"]
+      : ["Date", "Time Slot", "Employee / Status", "Notes", "Edited"];
   }
 
   function renderReport(){
     const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const rows = buildReportRows(activeReport, includeCodes);
+    const headers = reportHeaders(includeCodes);
+    const colCount = headers.length;
+    const groups = buildReportGroups(activeReport);
+    const totalRows = groups.reduce((acc, g) => acc + g.rows.length, 0);
     const titleMap = {
       first15: "15th-Day Report (1–15)",
       secondHalf: "Detailed Report (16–End)",
       main: "Main Report (Full Month)"
     };
     document.getElementById("reportMeta").textContent =
-      titleMap[activeReport] + " — " + MONTHS[viewMonth] + " " + viewYear + " (" + rows.length + " rows)";
+      titleMap[activeReport] + " — " + MONTHS[viewMonth] + " " + viewYear + " (" + totalRows + " rows)";
+
+    document.getElementById("reportHead").innerHTML = "<tr>" + headers.map((h, i) =>
+      `<th class="${(i === 0 || (includeCodes && i === 1)) ? "center-col" : ""}">${escapeHtml(h)}</th>`
+    ).join("") + "</tr>";
 
     const tbody = document.getElementById("reportBody");
-    if(!rows.length){
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px;">No entries found for this period.</td></tr>`;
+    if(!groups.length){
+      tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:16px;">No entries found for this period.</td></tr>`;
       return;
     }
-    tbody.innerHTML = rows.map(r => {
-      const cls = [];
-      if(r.type === "off") cls.push("row-off");
-      if(r.type === "leave") cls.push("row-leave");
-      if(r.isEdited) cls.push("row-edited");
-      return `<tr class="${cls.join(" ")}">
-        <td style="white-space:nowrap;">${escapeHtml(r.date)}</td>
-        <td style="white-space:nowrap;">${escapeHtml(r.slot)}</td>
-        <td>${escapeHtml(r.employee)}</td>
-        <td>${escapeHtml(r.notes)}</td>
-        <td>${escapeHtml(r.edited)}</td>
-      </tr>`;
-    }).join("");
+
+    let html = "";
+    groups.forEach((g, gIdx) => {
+      if(gIdx > 0){
+        html += `<tr class="day-spacer"><td colspan="${colCount}"></td></tr>`;
+      }
+      g.rows.forEach((r, rIdx) => {
+        const cls = [];
+        if(r.isLeaveHighlight) cls.push("row-leave-hl");
+        else if(r.isOffHighlight) cls.push("row-off-hl");
+        if(r.isEdited) cls.push("row-edited");
+
+        html += `<tr class="${cls.join(" ")}">
+          ${rIdx === 0 ? `<td class="date-cell" rowspan="${g.rows.length}">${escapeHtml(g.date)}</td>` : ""}
+          ${includeCodes ? `<td class="center-col" style="white-space:nowrap;">${escapeHtml(r.shiftCode)}</td>` : ""}
+          <td style="white-space:nowrap;">${escapeHtml(r.slot)}</td>
+          <td>${escapeHtml(r.employee)}</td>
+          <td>${escapeHtml(r.notes)}</td>
+          <td>${escapeHtml(r.edited)}</td>
+        </tr>`;
+      });
+    });
+    tbody.innerHTML = html;
   }
 
   function exportPdf(){
@@ -1740,7 +1796,73 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
       return;
     }
     const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const rows = buildReportRows(activeReport, includeCodes);
+    const headers = reportHeaders(includeCodes);
+    const colCount = headers.length;
+    const groups = buildReportGroups(activeReport);
+    if(!groups.length){
+      showToast("No entries to export for this period.", "err");
+      return;
+    }
+
+    const bodyRows = [];
+    const pdfMeta = [];
+
+    groups.forEach((g, gIdx) => {
+      if(gIdx > 0){
+        bodyRows.push([
+          {
+            content: "",
+            colSpan: colCount,
+            styles: {
+              minCellHeight: 4.5,
+              cellPadding: 0,
+              fillColor: [255, 255, 255],
+              lineWidth: { top: 0.2, bottom: 0.2, left: 0, right: 0 },
+              lineColor: [148, 163, 184]
+            }
+          }
+        ]);
+        pdfMeta.push({ isSpacer: true });
+      }
+      g.rows.forEach((r, rIdx) => {
+        const rowArr = [];
+        if(rIdx === 0){
+          rowArr.push({
+            content: g.date,
+            rowSpan: g.rows.length,
+            styles: {
+              halign: "center",
+              valign: "middle",
+              fontStyle: "bold",
+              fillColor: [255, 255, 255],
+              textColor: [15, 23, 42]
+            }
+          });
+        }
+        if(includeCodes) rowArr.push(r.shiftCode);
+        rowArr.push(r.slot, r.employee, r.notes, r.edited);
+        bodyRows.push(rowArr);
+        pdfMeta.push({ isSpacer: false, row: r });
+      });
+    });
+
+    const colStyles = includeCodes
+      ? {
+          0: { cellWidth: 24, halign: "center", valign: "middle", fontStyle: "bold" },
+          1: { cellWidth: 21, halign: "center" },
+          2: { cellWidth: 39 },
+          3: { cellWidth: 44 },
+          4: { cellWidth: 28 },
+          5: { cellWidth: 26 }
+        }
+      : {
+          0: { cellWidth: 26, halign: "center", valign: "middle", fontStyle: "bold" },
+          1: { cellWidth: 46 },
+          2: { cellWidth: 50 },
+          3: { cellWidth: 32 },
+          4: { cellWidth: 28 }
+        };
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const labels = {
@@ -1750,22 +1872,56 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
     };
     const title = labels[activeReport] + " - " + MONTHS[viewMonth] + " " + viewYear;
     doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
     doc.text(title, 14, 15);
+
     doc.autoTable({
       startY: 22,
-      head: [["Date", "Time Slot", "Employee / Status", "Notes", "Edited"]],
-      body: rows.map(r => [r.date, r.slot, r.employee, r.notes, r.edited]),
-      styles: { fontSize: 9, cellPadding: 2.5 },
-      headStyles: { fillColor: [37, 99, 235] },
+      margin: { left: 14, right: 14, bottom: 14 },
+      theme: "grid",
+      head: [headers],
+      body: bodyRows,
+      styles: {
+        fontSize: 8.5,
+        cellPadding: 2.5,
+        lineWidth: 0.2,
+        lineColor: [148, 163, 184],
+        textColor: [30, 41, 59],
+        valign: "middle",
+        fillColor: [255, 255, 255]
+      },
+      headStyles: {
+        fillColor: [37, 99, 235],
+        textColor: [255, 255, 255],
+        fontStyle: "bold",
+        lineWidth: 0.2,
+        lineColor: [29, 78, 216]
+      },
+      columnStyles: colStyles,
       didParseCell: function(data){
-        if(data.section === "body"){
-          const row = rows[data.row.index];
-          if(row && (row.type === "leave" || (activeReport !== "main" && row.type === "off"))){
-            data.cell.styles.textColor = [220, 38, 38];
+        if(data.section === "head"){
+          if(data.column.index === 0 || (includeCodes && data.column.index === 1)){
+            data.cell.styles.halign = "center";
           }
+          return;
+        }
+        if(data.section !== "body") return;
+        const meta = pdfMeta[data.row.index];
+        if(!meta || meta.isSpacer) return;
+        if(data.column.index === 0) return;
+        const r = meta.row;
+        if(r.isLeaveHighlight){
+          data.cell.styles.textColor = [220, 38, 38];
+          data.cell.styles.fillColor = [254, 242, 242];
+          data.cell.styles.fontStyle = "bold";
+        }else if(r.isOffHighlight){
+          data.cell.styles.textColor = [180, 83, 9];
+          data.cell.styles.fillColor = [255, 251, 235];
+          data.cell.styles.fontStyle = "bold";
         }
       }
     });
+
     doc.save("roster-" + activeReport + "-" + viewYear + "-" + pad(viewMonth + 1) + ".pdf");
     showToast("PDF downloaded.", "ok");
   }
@@ -1776,15 +1932,125 @@ button,select,input,textarea{font-family:inherit;font-size:14px;}
       return;
     }
     const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const rows = buildReportRows(activeReport, includeCodes);
-    const data = rows.map(r => ({
-      Date: r.date,
-      "Time Slot": r.slot,
-      "Employee / Status": r.employee,
-      Notes: r.notes,
-      Edited: r.edited
-    }));
-    const ws = XLSX.utils.json_to_sheet(data);
+    const headers = reportHeaders(includeCodes);
+    const colCount = headers.length;
+    const groups = buildReportGroups(activeReport);
+    if(!groups.length){
+      showToast("No entries to export for this period.", "err");
+      return;
+    }
+
+    const labels = {
+      first15: "15th-Day Report (1-15)",
+      secondHalf: "Detailed Report (16-End)",
+      main: "Main Report (Full Month)"
+    };
+    const title = labels[activeReport] + " - " + MONTHS[viewMonth] + " " + viewYear;
+    const emptyRow = Array(colCount).fill("");
+    const titleRow = [title].concat(Array(colCount - 1).fill(""));
+
+    const thinBorder = {
+      top: { style: "thin", color: { rgb: "94A3B8" } },
+      bottom: { style: "thin", color: { rgb: "94A3B8" } },
+      left: { style: "thin", color: { rgb: "94A3B8" } },
+      right: { style: "thin", color: { rgb: "94A3B8" } }
+    };
+    const headerBorder = {
+      top: { style: "thin", color: { rgb: "1D4ED8" } },
+      bottom: { style: "thin", color: { rgb: "1D4ED8" } },
+      left: { style: "thin", color: { rgb: "1D4ED8" } },
+      right: { style: "thin", color: { rgb: "1D4ED8" } }
+    };
+
+    const aoa = [titleRow, emptyRow.slice(), headers];
+    const rowMeta = [{ kind: "title" }, { kind: "gap" }, { kind: "header" }];
+    const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } }];
+
+    groups.forEach((g, gIdx) => {
+      if(gIdx > 0){
+        aoa.push(emptyRow.slice());
+        rowMeta.push({ kind: "spacer" });
+      }
+      const startR = aoa.length;
+      g.rows.forEach((r, rIdx) => {
+        const line = [rIdx === 0 ? g.date : ""];
+        if(includeCodes) line.push(r.shiftCode);
+        line.push(r.slot, r.employee, r.notes, r.edited);
+        aoa.push(line);
+        rowMeta.push({ kind: "data", row: r });
+      });
+      if(g.rows.length > 1){
+        merges.push({ s: { r: startR, c: 0 }, e: { r: startR + g.rows.length - 1, c: 0 } });
+      }
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!merges"] = merges;
+
+    const maxLens = includeCodes ? [14, 12, 22, 24, 14, 18] : [14, 22, 24, 14, 18];
+    for(let rIdx = 2; rIdx < aoa.length; rIdx++){
+      for(let cIdx = 0; cIdx < colCount; cIdx++){
+        const val = aoa[rIdx][cIdx] ? String(aoa[rIdx][cIdx]) : "";
+        if(val.length > maxLens[cIdx]) maxLens[cIdx] = val.length;
+      }
+    }
+    ws["!cols"] = maxLens.map(len => ({ wch: len + 4 }));
+
+    ws["!rows"] = rowMeta.map(m => {
+      if(m.kind === "title") return { hpt: 24 };
+      if(m.kind === "gap") return { hpt: 8 };
+      if(m.kind === "header") return { hpt: 22 };
+      if(m.kind === "spacer") return { hpt: 10 };
+      return { hpt: 19 };
+    });
+
+    const notesColIdx = includeCodes ? 4 : 3;
+
+    for(let rIdx = 0; rIdx < aoa.length; rIdx++){
+      const meta = rowMeta[rIdx];
+      if(meta.kind === "title"){
+        const addr = XLSX.utils.encode_cell({ r: 0, c: 0 });
+        ws[addr].s = {
+          font: { bold: true, sz: 14, color: { rgb: "0F172A" } },
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+        continue;
+      }
+      if(meta.kind === "gap" || meta.kind === "spacer") continue;
+
+      for(let cIdx = 0; cIdx < colCount; cIdx++){
+        const addr = XLSX.utils.encode_cell({ r: rIdx, c: cIdx });
+        if(!ws[addr]) ws[addr] = { t: "s", v: "" };
+        const isCenter = cIdx === 0 || (includeCodes && cIdx === 1);
+        if(meta.kind === "header"){
+          ws[addr].s = {
+            font: { bold: true, sz: 10, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "2563EB" } },
+            border: headerBorder,
+            alignment: { horizontal: isCenter ? "center" : "left", vertical: "center" }
+          };
+        }else if(cIdx === 0){
+          ws[addr].s = {
+            font: { sz: 10, bold: true, color: { rgb: "0F172A" } },
+            fill: { fgColor: { rgb: "FFFFFF" } },
+            border: thinBorder,
+            alignment: { horizontal: "center", vertical: "center" }
+          };
+        }else{
+          const isLeave = meta.row.isLeaveHighlight;
+          const isOff = !isLeave && meta.row.isOffHighlight;
+          const fg = isLeave ? "DC2626" : isOff ? "B45309" : "1E293B";
+          const bg = isLeave ? "FEF2F2" : isOff ? "FFFBEB" : "FFFFFF";
+          ws[addr].s = {
+            font: { sz: 10, bold: isLeave || isOff, color: { rgb: fg } },
+            fill: { fgColor: { rgb: bg } },
+            border: thinBorder,
+            alignment: { horizontal: isCenter ? "center" : "left", vertical: "center", wrapText: cIdx === notesColIdx }
+          };
+        }
+      }
+    }
+
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Roster");
     XLSX.writeFile(wb, "roster-" + activeReport + "-" + viewYear + "-" + pad(viewMonth + 1) + ".xlsx");
