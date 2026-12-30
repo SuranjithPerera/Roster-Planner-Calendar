@@ -129,6 +129,8 @@ button{cursor:pointer}
   padding:10px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.05);
 }
 .nav-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filter-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filter-label{font-size:12px;font-weight:700;color:var(--muted)}
 .nav-select{
   padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600;font-size:13px;
 }
@@ -150,7 +152,13 @@ button{cursor:pointer}
 }
 .hour-tile{
   border:1px solid var(--border-light);border-radius:10px;padding:10px 12px;background:#f8fafc;
-  display:flex;flex-direction:column;gap:4px;min-width:0;
+  display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.hour-tile:hover{border-color:#94a3b8;background:#f1f5f9}
+.hour-tile.active-filter{
+  border-color:var(--primary);background:#eff6ff;
+  box-shadow:0 0 0 2px rgba(37,99,235,.18);
 }
 .hour-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hour-total{font-size:20px;font-weight:800;color:var(--primary);line-height:1.1}
@@ -177,7 +185,7 @@ button{cursor:pointer}
   min-width:0;overflow:hidden;min-height:112px;padding:6px;
   border-right:1px solid var(--border-light);border-bottom:1px solid var(--border-light);
   background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px;
-  transition:background .12s;
+  transition:background .12s,opacity .12s;
 }
 .day-cell:nth-child(7n){border-right:none}
 .day-cell:hover{background:#f8fafc}
@@ -191,6 +199,8 @@ button{cursor:pointer}
 .day-cell.today.holiday{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--holiday-border)}
 .day-cell.today.poya{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--poya-border)}
 .day-cell.today.edited{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--edited-border)}
+.day-cell.filtered-empty{opacity:.42}
+.day-cell.filter-hit{outline:2px solid var(--primary);outline-offset:-2px}
 .day-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
 .day-num{font-size:13px;font-weight:800;color:var(--text);line-height:1}
 .badges{display:flex;align-items:center;gap:3px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
@@ -210,10 +220,14 @@ button{cursor:pointer}
 }
 .entry-chip.off{background:var(--off-bg);color:var(--off-text);border-left-color:var(--off-border)}
 .entry-chip.leave{background:var(--leave-bg);color:var(--leave-text);border-left-color:var(--leave-border)}
+.entry-chip.match-chip{font-weight:800;box-shadow:0 0 0 1.5px var(--primary)}
+.entry-chip.dim-chip{opacity:.28}
 .micro-dots{display:none;align-items:center;gap:3px;flex-wrap:wrap;margin-top:auto}
 .mdot{width:7px;height:7px;border-radius:999px;background:var(--primary)}
 .mdot.off{background:var(--off-border)}
 .mdot.leave{background:var(--leave-border)}
+.mdot.match-dot{transform:scale(1.3);box-shadow:0 0 0 1.5px #0f172a}
+.mdot.dim-dot{opacity:.25}
 .mdot-count{font-size:10px;font-weight:700;color:var(--muted)}
 
 .modal-backdrop{
@@ -413,6 +427,15 @@ button{cursor:pointer}
       <button type="button" id="nextMonthBtn" class="btn btn-sm">Next &rarr;</button>
       <button type="button" id="todayBtn" class="btn btn-sm">Today</button>
     </div>
+    <div class="filter-group">
+      <span class="filter-label">Filter:</span>
+      <select id="empFilterSelect" class="nav-select" aria-label="Filter by employee"></select>
+      <select id="empFilterMode" class="nav-select hidden" aria-label="Filter mode">
+        <option value="only">Show only</option>
+        <option value="highlight">Highlight</option>
+      </select>
+      <button type="button" id="clearEmpFilterBtn" class="btn btn-sm hidden">Clear</button>
+    </div>
     <div class="legend">
       <span class="leg-item"><span class="leg-swatch" style="background:var(--poya-bg);border-color:var(--poya-border)"></span>Poya Day</span>
       <span class="leg-item"><span class="leg-swatch" style="background:var(--holiday-bg);border-color:var(--holiday-border)"></span>Public Holiday</span>
@@ -425,7 +448,7 @@ button{cursor:pointer}
   <section class="hours-card" aria-label="Monthly working hours">
     <div class="hours-head">
       <div class="hours-title" id="hoursTitle">Monthly Working Hours</div>
-      <div class="hours-sub">Updates automatically when roster changes</div>
+      <div class="hours-sub">Tap an employee card to filter the calendar</div>
     </div>
     <div id="hoursGrid" class="hours-grid"></div>
   </section>
@@ -744,6 +767,8 @@ const state = {
   editingEntryId: null,
   confirmDeleteId: null,
   reportTab: "first15",
+  filterEmployee: "",
+  filterMode: "only",
   authSession: null,
   dbUrl: FIREBASE_CONFIG.databaseURL,
   dbToken: "",
@@ -1042,6 +1067,7 @@ async function syncFromFirebase() {
       saveLocalEmployees();
     }
     setStatusPill("dbStatusPill", "dbStatusText", "ok", "Synced");
+    refreshEmployeeFilterOptions();
     renderCalendar();
     renderMonthlyHours();
     return true;
@@ -1159,10 +1185,8 @@ async function loadHolidaysForYear(year) {
   }
 
   if (fetchedPoya || fetchedPub) {
-    const mergedPoya = { ...fallbackPoya, ...(fetchedPoya || {}) };
-    const mergedPub = { ...fallbackPub, ...(fetchedPub || {}) };
-    state.poyaByYear[year] = mergedPoya;
-    state.publicHolidaysByYear[year] = mergedPub;
+    state.poyaByYear[year] = { ...fallbackPoya, ...(fetchedPoya || {}) };
+    state.publicHolidaysByYear[year] = { ...fallbackPub, ...(fetchedPub || {}) };
     state.holidaysCache[String(year)] = { ts: Date.now(), poya: fetchedPoya || {}, pub: fetchedPub || {} };
     safeSet(STORAGE_KEYS.holidaysCache, JSON.stringify(state.holidaysCache));
     setStatusPill("poyaStatusPill", "poyaStatusText", "ok", "Holidays Live");
@@ -1204,6 +1228,24 @@ function isDateEdited(dateKey) {
   return getEntriesForDate(dateKey).some(e => Boolean(e.edited));
 }
 
+function refreshEmployeeFilterOptions() {
+  const sel = document.getElementById("empFilterSelect");
+  const modeSel = document.getElementById("empFilterMode");
+  const clearBtn = document.getElementById("clearEmpFilterBtn");
+  const all = getAllEmployees();
+  if (state.filterEmployee && !all.some(n => n.toLowerCase() === state.filterEmployee.toLowerCase())) {
+    state.filterEmployee = "";
+  }
+  sel.innerHTML = `<option value="">All Employees</option>` + all.map(n =>
+    `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`
+  ).join("");
+  sel.value = state.filterEmployee;
+  modeSel.value = state.filterMode;
+  const active = Boolean(state.filterEmployee);
+  modeSel.classList.toggle("hidden", !active);
+  clearBtn.classList.toggle("hidden", !active);
+}
+
 function computeHoursSummaryForRange(year, month, startDay, endDay) {
   const stats = {};
   for (const name of getAllEmployees()) {
@@ -1237,18 +1279,22 @@ function renderMonthlyHours() {
   const grid = document.getElementById("hoursGrid");
   const days = getDaysInMonth(state.viewYear, state.viewMonth);
   title.textContent = `Monthly Working Hours — ${MONTH_NAMES[state.viewMonth]} ${state.viewYear}`;
+  const filterLow = state.filterEmployee.toLowerCase();
   const rows = computeHoursSummaryForRange(state.viewYear, state.viewMonth, 1, days);
-  grid.innerHTML = rows.map(r => `
-    <div class="hour-tile">
-      <div class="hour-name">${escapeHtml(r.name)}</div>
-      <div class="hour-total">${r.hours} hrs</div>
-      <div class="hour-meta">
-        <span>${r.shifts} shift${r.shifts === 1 ? "" : "s"}</span>
-        <span class="tag-off">${r.offDays} off</span>
-        <span class="tag-leave">${r.leaves} leave</span>
+  grid.innerHTML = rows.map(r => {
+    const isActive = filterLow && r.name.toLowerCase() === filterLow;
+    return `
+      <div class="hour-tile ${isActive ? "active-filter" : ""}" data-filter-emp="${escapeHtml(r.name)}" title="Tap to filter calendar for ${escapeHtml(r.name)}">
+        <div class="hour-name">${escapeHtml(r.name)}</div>
+        <div class="hour-total">${r.hours} hrs</div>
+        <div class="hour-meta">
+          <span>${r.shifts} shift${r.shifts === 1 ? "" : "s"}</span>
+          <span class="tag-off">${r.offDays} off</span>
+          <span class="tag-leave">${r.leaves} leave</span>
+        </div>
       </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function initMonthYearSelectors() {
@@ -1272,6 +1318,8 @@ function renderCalendar() {
   const daysInPrev = prevMonthDate.getDate();
   const todayKey = getTodayKey();
   const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+  const filterLow = state.filterEmployee.toLowerCase();
+  const filterMode = state.filterMode;
 
   let html = "";
   for (let i = 0; i < totalCells; i++) {
@@ -1296,13 +1344,24 @@ function renderCalendar() {
     const poya = getPoyaName(key);
     const holiday = getPublicHolidayName(key);
     const edited = isDateEdited(key);
-    const entries = getEntriesForDate(key);
+    const allEntries = getEntriesForDate(key);
+    const hasFilterMatch = filterLow
+      ? allEntries.some(e => String(e.name || "").trim().toLowerCase() === filterLow)
+      : false;
+    const entries = (filterLow && filterMode === "only")
+      ? allEntries.filter(e => String(e.name || "").trim().toLowerCase() === filterLow)
+      : allEntries;
+
     const classes = ["day-cell"];
     if (other) classes.push("other-month");
     if (key === todayKey) classes.push("today");
     if (holiday) classes.push("holiday");
     if (poya) classes.push("poya");
     if (edited) classes.push("edited");
+    if (filterLow) {
+      if (hasFilterMatch && filterMode === "highlight") classes.push("filter-hit");
+      if (!hasFilterMatch && !other) classes.push("filtered-empty");
+    }
 
     let chipsHtml = "";
     let dotsHtml = "";
@@ -1310,12 +1369,24 @@ function renderCalendar() {
     for (let j = 0; j < entries.length; j++) {
       const e = entries[j];
       const info = getShiftInfo(e.shift);
-      const chipCls = info.kind === "off" ? "off" : (info.kind === "leave" ? "leave" : "");
+      const isMatch = filterLow && String(e.name || "").trim().toLowerCase() === filterLow;
+      const chipClsParts = [];
+      if (info.kind === "off") chipClsParts.push("off");
+      else if (info.kind === "leave") chipClsParts.push("leave");
+      if (filterLow && filterMode === "highlight") {
+        chipClsParts.push(isMatch ? "match-chip" : "dim-chip");
+      }
+      const dotClsParts = [];
+      if (info.kind === "off") dotClsParts.push("off");
+      else if (info.kind === "leave") dotClsParts.push("leave");
+      if (filterLow && filterMode === "highlight") {
+        dotClsParts.push(isMatch ? "match-dot" : "dim-dot");
+      }
       if (j < maxShow) {
         const shortLabel = info.kind === "work" ? info.code : (info.kind === "off" ? "OFF" : "LVE");
-        chipsHtml += `<div class="entry-chip ${chipCls}" title="${escapeHtml(e.name + " - " + info.label)}">${escapeHtml(shortLabel + ": " + e.name)}</div>`;
+        chipsHtml += `<div class="entry-chip ${chipClsParts.join(" ")}" title="${escapeHtml(e.name + " - " + info.label)}">${escapeHtml(shortLabel + ": " + e.name)}</div>`;
       }
-      dotsHtml += `<span class="mdot ${chipCls}"></span>`;
+      dotsHtml += `<span class="mdot ${dotClsParts.join(" ")}"></span>`;
     }
     if (entries.length > maxShow) {
       chipsHtml += `<div class="entry-chip" style="background:#f1f5f9;color:#475569;border-left-color:#94a3b8">+${entries.length - maxShow} more</div>`;
@@ -1560,6 +1631,7 @@ function addEmployee(rawName, msgElId) {
   saveLocalEmployees();
   pushEmployeesToFirebase();
   if (msgEl) msgEl.classList.add("hidden");
+  refreshEmployeeFilterOptions();
   renderMonthlyHours();
   renderEmployeeManager();
   if (state.selectedDate) refreshDayDropdowns();
@@ -1572,8 +1644,10 @@ function removeCustomEmployee(name) {
   state.customEmployees = state.customEmployees.filter(e => e.toLowerCase() !== name.toLowerCase());
   saveLocalEmployees();
   pushEmployeesToFirebase();
+  refreshEmployeeFilterOptions();
   renderMonthlyHours();
   renderEmployeeManager();
+  renderCalendar();
   if (state.selectedDate) refreshDayDropdowns();
   showToast(`Removed ${name}`);
 }
@@ -2004,6 +2078,7 @@ function bindEvents() {
       const session = await firebaseSignIn(email, password);
       saveAuthSession(session);
       showAppShell();
+      refreshEmployeeFilterOptions();
       renderCalendar();
       renderMonthlyHours();
       loadHolidaysForYear(state.viewYear);
@@ -2079,6 +2154,35 @@ function bindEvents() {
     renderCalendar();
     renderMonthlyHours();
     loadHolidaysForYear(state.viewYear);
+  });
+
+  document.getElementById("empFilterSelect").addEventListener("change", e => {
+    state.filterEmployee = e.target.value;
+    refreshEmployeeFilterOptions();
+    renderCalendar();
+    renderMonthlyHours();
+  });
+
+  document.getElementById("empFilterMode").addEventListener("change", e => {
+    state.filterMode = e.target.value;
+    renderCalendar();
+  });
+
+  document.getElementById("clearEmpFilterBtn").addEventListener("click", () => {
+    state.filterEmployee = "";
+    refreshEmployeeFilterOptions();
+    renderCalendar();
+    renderMonthlyHours();
+  });
+
+  document.getElementById("hoursGrid").addEventListener("click", e => {
+    const tile = e.target.closest("[data-filter-emp]");
+    if (!tile) return;
+    const picked = tile.dataset.filterEmp;
+    state.filterEmployee = state.filterEmployee.toLowerCase() === picked.toLowerCase() ? "" : picked;
+    refreshEmployeeFilterOptions();
+    renderCalendar();
+    renderMonthlyHours();
   });
 
   document.getElementById("calGrid").addEventListener("click", e => {
@@ -2305,6 +2409,7 @@ function bindEvents() {
 function init() {
   loadLocalData();
   initMonthYearSelectors();
+  refreshEmployeeFilterOptions();
   bindEvents();
 
   if (state.authSession && state.authSession.idToken) {
