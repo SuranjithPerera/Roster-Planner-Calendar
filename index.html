@@ -9,2271 +9,2225 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
 :root{
-  --bg:#f4f6f9;
+  --bg:#f1f5f9;
   --surface:#ffffff;
-  --text:#1e293b;
-  --muted:#64748b;
-  --border:#e2e8f0;
+  --border:#cbd5e1;
+  --border-light:#e2e8f0;
+  --text:#0f172a;
+  --muted:#475569;
   --primary:#2563eb;
-  --primary-hover:#1d4ed8;
+  --primary-dark:#1d4ed8;
   --poya-bg:#fef08a;
   --poya-border:#eab308;
-  --poya-text:#854d0e;
   --edited-bg:#f3e8ff;
-  --edited-border:#a855f7;
+  --edited-border:#9333ea;
   --edited-text:#6b21a8;
-  --edited-accent:#9333ea;
   --off-bg:#fffbeb;
+  --off-border:#d97706;
   --off-text:#b45309;
   --leave-bg:#fef2f2;
+  --leave-border:#dc2626;
   --leave-text:#dc2626;
-  --danger:#dc2626;
-  --success:#16a34a;
-  --radius:12px;
-  --shadow:0 4px 16px rgba(15,23,42,0.08);
+  --ok-bg:#dcfce7;
+  --ok-text:#166534;
+  --warn-bg:#fef3c7;
+  --warn-text:#92400e;
+  --err-bg:#fee2e2;
+  --err-text:#991b1b;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
-button,select,input,textarea{font-family:inherit;font-size:14px;}
-.hidden{display:none!important;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
-.auth-screen{
-  min-height:100vh;
-  min-height:100dvh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  padding-bottom:max(20px,env(safe-area-inset-bottom));
-  background:linear-gradient(135deg,#eff6ff 0%,#f8fafc 55%,#f3e8ff 100%);
+.auth-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%);
+  display:flex;align-items:center;justify-content:center;padding:16px;
 }
 .auth-card{
-  width:100%;
-  max-width:400px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:16px;
-  box-shadow:0 16px 40px rgba(15,23,42,0.1);
-  padding:28px 24px;
+  width:100%;max-width:410px;background:#fff;border-radius:16px;
+  padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35);
 }
-.auth-brand{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin-bottom:6px;
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.auth-logo{
+  width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex-shrink:0;
 }
-.auth-icon{
-  width:38px;
-  height:38px;
-  border-radius:10px;
-  background:var(--primary);
-  color:#fff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:700;
-  font-size:16px;
-  flex-shrink:0;
+.auth-title{font-size:20px;font-weight:800;color:var(--text)}
+.auth-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;
+  background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;
 }
-.auth-card h1{margin:0;font-size:20px;font-weight:700;color:var(--text);}
-.auth-sub{margin:4px 0 20px;font-size:13px;color:var(--muted);}
-.auth-error{
-  background:#fee2e2;
-  color:#991b1b;
-  border:1px solid #fecaca;
-  border-radius:8px;
-  padding:10px 12px;
-  font-size:13px;
-  margin-bottom:14px;
-  line-height:1.4;
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:64px}
+.pw-toggle{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:none;background:transparent;color:var(--primary);font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;
+}
+.auth-err{
+  background:var(--err-bg);color:var(--err-text);border:1px solid #fecaca;
+  padding:9px 11px;border-radius:8px;font-size:13px;margin-bottom:12px;
 }
 .auth-ok{
-  background:#dcfce7;
-  color:#166534;
-  border:1px solid #bbf7d0;
-  border-radius:8px;
-  padding:10px 12px;
-  font-size:13px;
-  margin-bottom:14px;
-  line-height:1.4;
+  background:var(--ok-bg);color:var(--ok-text);border:1px solid #bbf7d0;
+  padding:9px 11px;border-radius:8px;font-size:13px;margin-bottom:12px;
 }
-.pw-wrap{position:relative;display:flex;align-items:center;}
-.pw-wrap input{padding-right:64px;}
-.pw-toggle{
-  position:absolute;
-  right:8px;
-  background:transparent;
-  border:none;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:600;
-  cursor:pointer;
-  padding:6px 8px;
-  border-radius:6px;
-}
-.pw-toggle:hover{color:var(--text);background:var(--bg);}
-.auth-actions{margin-top:16px;display:flex;flex-direction:column;gap:10px;}
-.auth-btn-main{width:100%;height:42px;font-size:15px;}
-.auth-link{
-  background:none;
-  border:none;
-  color:var(--primary);
-  font-size:13px;
-  font-weight:500;
-  cursor:pointer;
-  padding:4px;
-  align-self:center;
-}
-.auth-link:hover{text-decoration:underline;}
+.auth-actions{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.link-btn{background:transparent;border:none;color:var(--primary);font-size:13px;font-weight:600;text-align:center;padding:6px}
 
-.app{max-width:1180px;margin:0 auto;padding:16px 14px max(24px,env(safe-area-inset-bottom));}
-.topbar{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:12px;
-}
-.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-0.02em;}
-.status-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.pill{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:4px 9px;
-  border-radius:999px;
-  font-size:11px;
-  font-weight:600;
-  background:#e2e8f0;
-  color:#334155;
-  white-space:nowrap;
-}
-.pill.ok{background:#dcfce7;color:#166534;}
-.pill.warn{background:#fef3c7;color:#92400e;}
-.pill.err{background:#fee2e2;color:#991b1b;}
-.pill.user{background:#dbeafe;color:#1e40af;max-width:210px;overflow:hidden;text-overflow:ellipsis;}
-
-.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  height:36px;
-  padding:0 12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:var(--surface);
-  color:var(--text);
-  font-weight:600;
-  font-size:13px;
-  cursor:pointer;
-  transition:background 0.15s,border-color 0.15s,transform 0.05s;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 14px;border-radius:9px;border:1px solid var(--border);
+  background:#fff;color:var(--text);font-weight:600;font-size:13px;
+  transition:background .15s,border-color .15s,transform .05s;white-space:nowrap;
 }
-.btn:hover{background:#f8fafc;border-color:#cbd5e1;}
-.btn:active{transform:scale(0.98);}
-.btn:disabled{opacity:0.6;cursor:not-allowed;}
-.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
-.btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);}
-.btn-danger{background:#fef2f2;border-color:#fecaca;color:var(--danger);}
-.btn-danger:hover{background:#fee2e2;}
-.btn-purple{background:var(--edited-bg);border-color:var(--edited-border);color:var(--edited-text);}
-.btn-purple:hover{background:#e9d5ff;}
-.btn-sm{height:30px;padding:0 10px;font-size:12px;}
+.btn:hover{background:#f8fafc;border-color:#94a3b8}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn-danger{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn-danger:hover{background:#b91c1c;border-color:#b91c1c}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}
+.btn-full{width:100%;padding:11px 14px;font-size:14px}
 
-.controls{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:10px 12px;
-  margin-bottom:12px;
-  box-shadow:0 1px 3px rgba(15,23,42,0.04);
+.app-wrap{max-width:1280px;margin:0 auto;padding:14px 16px 32px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border-light);border-radius:14px;
+  padding:12px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.05);
 }
-.nav-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.month-title{font-size:17px;font-weight:700;margin:0 6px;min-width:0;text-align:center;}
-.select-inline{
-  height:36px;
-  padding:0 8px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:#fff;
-  color:var(--text);
-  font-size:13px;
-  font-weight:500;
+.brand-row{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{
+  width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;
 }
+.brand-title{font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--border-light);background:#f8fafc;color:var(--muted);
+  max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pill-dot{width:8px;height:8px;border-radius:999px;background:#94a3b8;flex-shrink:0}
+.pill.ok .pill-dot{background:#16a34a}
+.pill.warn .pill-dot{background:#d97706}
+.pill.err .pill-dot{background:#dc2626}
 
-.legend{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px 14px;
-  align-items:center;
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:10px;
-  padding:0 2px;
+.controls-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--border-light);border-radius:14px;
+  padding:10px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.05);
 }
-.legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
-.swatch{width:12px;height:12px;border-radius:3px;border:1px solid transparent;flex-shrink:0;}
-.swatch.poya{background:var(--poya-bg);border-color:var(--poya-border);}
-.swatch.edited{background:var(--edited-bg);border-color:var(--edited-border);}
-.swatch.off{background:var(--off-bg);border-color:#d97706;}
-.swatch.leave{background:var(--leave-bg);border-color:#ef4444;}
+.nav-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-select{
+  padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-weight:600;font-size:13px;
+}
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.leg-item{display:inline-flex;align-items:center;gap:5px}
+.leg-swatch{width:12px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.15)}
+
+.hours-card{
+  background:var(--surface);border:1px solid var(--border-light);border-radius:14px;
+  padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.05);
+}
+.hours-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.hours-title{font-size:14px;font-weight:800;color:var(--text)}
+.hours-sub{font-size:12px;color:var(--muted)}
+.hours-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;
+}
+.hour-tile{
+  border:1px solid var(--border-light);border-radius:10px;padding:10px 12px;background:#f8fafc;
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+.hour-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hour-total{font-size:20px;font-weight:800;color:var(--primary);line-height:1.1}
+.hour-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.hour-meta .tag-off{color:var(--off-text);font-weight:700}
+.hour-meta .tag-leave{color:var(--leave-text);font-weight:700}
 
 .cal-card{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  overflow:hidden;
-  box-shadow:var(--shadow);
-  width:100%;
+  background:var(--surface);border:1px solid var(--border-light);border-radius:14px;
+  overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05);
 }
-.weekdays{
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  background:#f8fafc;
-  border-bottom:1px solid var(--border);
+.dow-row{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  background:#0f172a;color:#fff;
 }
-.weekday{
-  text-align:center;
-  padding:9px 2px;
-  font-size:12px;
-  font-weight:700;
-  color:var(--muted);
-  text-transform:uppercase;
-  letter-spacing:0.03em;
+.dow-cell{
+  text-align:center;font-size:12px;font-weight:700;padding:10px 4px;letter-spacing:.03em;text-transform:uppercase;
 }
-.grid{
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+  border-top:1px solid var(--border-light);
 }
-.cell{
-  min-width:0;
-  min-height:112px;
-  padding:6px;
-  border-right:1px solid var(--border);
-  border-bottom:1px solid var(--border);
-  background:var(--surface);
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  position:relative;
-  overflow:hidden;
-  transition:background 0.12s;
+.day-cell{
+  min-width:0;overflow:hidden;min-height:112px;padding:6px;
+  border-right:1px solid var(--border-light);border-bottom:1px solid var(--border-light);
+  background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px;
+  transition:background .12s;
 }
-.cell:nth-child(7n){border-right:none;}
-.cell:hover{background:#f8fafc;}
-.cell.empty{background:#f8fafc;cursor:default;pointer-events:none;}
-.cell.today{box-shadow:inset 0 0 0 2px var(--primary);}
-.cell.poya{background:var(--poya-bg);border-color:#fde047;}
-.cell.poya:hover{background:#fef9c3;}
-.cell.edited{background:var(--edited-bg);}
-.cell.edited:hover{background:#e9d5ff;}
-.cell.poya.edited{background:var(--poya-bg);box-shadow:inset 0 -4px 0 var(--edited-accent);}
-.cell.today.poya.edited{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--edited-accent);}
-.cell.today.edited{box-shadow:inset 0 0 0 2px var(--primary);}
-
-.cell-head{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0;}
-.day-num{font-size:13px;font-weight:700;line-height:1.2;color:var(--text);}
-.cell.today .day-num{
-  background:var(--primary);
-  color:#fff;
-  border-radius:999px;
-  min-width:22px;
-  height:22px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  font-size:12px;
-  padding:0 5px;
+.day-cell:nth-child(7n){border-right:none}
+.day-cell:hover{background:#f8fafc}
+.day-cell.other-month{background:#f8fafc;opacity:.55}
+.day-cell.today{box-shadow:inset 0 0 0 2px var(--primary)}
+.day-cell.poya{background:var(--poya-bg);box-shadow:inset 0 -3px 0 var(--poya-border)}
+.day-cell.edited{background:var(--edited-bg);box-shadow:inset 0 -3px 0 var(--edited-border)}
+.day-cell.poya.edited{background:var(--poya-bg);box-shadow:inset 0 -4px 0 var(--edited-border)}
+.day-cell.today.poya{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--poya-border)}
+.day-cell.today.edited{box-shadow:inset 0 0 0 2px var(--primary),inset 0 -4px 0 var(--edited-border)}
+.day-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+.day-num{font-size:13px;font-weight:800;color:var(--text);line-height:1}
+.badges{display:flex;align-items:center;gap:3px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.badge{
+  font-size:9px;font-weight:800;padding:1px 5px;border-radius:999px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;
 }
-.badges{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;min-width:0;}
-.tag{
-  font-size:9px;
-  font-weight:700;
-  padding:1px 4px;
-  border-radius:4px;
-  line-height:1.3;
-  white-space:nowrap;
-  max-width:100%;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.badge-poya{background:#eab308;color:#422006}
+.badge-edited{background:#9333ea;color:#fff}
+.poya-name{font-size:10px;font-weight:700;color:#854d0e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-entries{display:flex;flex-direction:column;gap:3px;min-width:0}
+.entry-chip{
+  font-size:11px;line-height:1.25;padding:3px 5px;border-radius:5px;
+  background:#eff6ff;color:#1e3a8a;border-left:3px solid var(--primary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.tag.poya{background:#eab308;color:#fff;}
-.tag.edited{background:var(--edited-accent);color:#fff;}
-.poya-label{
-  font-size:10px;
-  font-weight:600;
-  color:var(--poya-text);
-  line-height:1.2;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.chips{display:flex;flex-direction:column;gap:3px;min-width:0;}
-.chip{
-  font-size:11px;
-  line-height:1.25;
-  padding:2px 5px;
-  border-radius:5px;
-  background:#eff6ff;
-  color:#1e3a8a;
-  border-left:3px solid var(--primary);
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.chip.off{background:var(--off-bg);color:var(--off-text);border-left-color:#d97706;}
-.chip.leave{background:var(--leave-bg);color:var(--leave-text);border-left-color:#ef4444;}
-.chip.is-edited{background:#faf5ff;color:var(--edited-text);border-left-color:var(--edited-accent);}
-.more-chip{font-size:10px;color:var(--muted);font-weight:600;padding-left:2px;}
-.micro-dots{display:none;flex-wrap:wrap;gap:3px;margin-top:2px;}
-.mdot{width:7px;height:7px;border-radius:999px;background:var(--primary);}
-.mdot.off{background:#d97706;}
-.mdot.leave{background:#ef4444;}
-.mdot.edited{background:var(--edited-accent);}
+.entry-chip.off{background:var(--off-bg);color:var(--off-text);border-left-color:var(--off-border)}
+.entry-chip.leave{background:var(--leave-bg);color:var(--leave-text);border-left-color:var(--leave-border)}
+.micro-dots{display:none;align-items:center;gap:3px;flex-wrap:wrap;margin-top:auto}
+.mdot{width:7px;height:7px;border-radius:999px;background:var(--primary)}
+.mdot.off{background:var(--off-border)}
+.mdot.leave{background:var(--leave-border)}
+.mdot-count{font-size:10px;font-weight:700;color:var(--muted)}
 
 .modal-backdrop{
-  position:fixed;
-  inset:0;
-  background:rgba(15,23,42,0.48);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  z-index:100;
+  position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.55);
+  display:flex;align-items:center;justify-content:center;padding:16px;
 }
 .modal{
-  width:100%;
-  max-width:560px;
-  max-height:90vh;
-  max-height:90dvh;
-  background:var(--surface);
-  border-radius:14px;
-  box-shadow:0 20px 50px rgba(15,23,42,0.25);
-  display:flex;
-  flex-direction:column;
-  overflow:hidden;
+  width:100%;max-width:600px;max-height:92vh;background:#fff;border-radius:16px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3);
 }
-.modal.wide{max-width:860px;}
+.modal-wide{max-width:960px}
 .modal-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding:14px 18px;
-  border-bottom:1px solid var(--border);
-  background:#f8fafc;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--border-light);background:#f8fafc;
 }
-.modal-head h2{margin:0;font-size:16px;font-weight:700;}
+.modal-title{font-size:16px;font-weight:800}
+.modal-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .close-btn{
-  width:32px;
-  height:32px;
-  border:none;
-  background:transparent;
-  font-size:22px;
-  line-height:1;
-  color:var(--muted);
-  cursor:pointer;
-  border-radius:8px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
+  width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:#fff;
+  font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;
 }
-.close-btn:hover{background:#e2e8f0;color:var(--text);}
-.modal-body{padding:16px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;}
+.close-btn:hover{background:#f1f5f9;color:var(--text)}
+.modal-body{padding:16px 18px;overflow-y:auto;flex:1}
 .modal-foot{
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-  padding:12px 18px;
-  border-top:1px solid var(--border);
-  background:#f8fafc;
-  padding-bottom:max(12px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+  padding:12px 18px;border-top:1px solid var(--border-light);background:#f8fafc;
 }
 
-.banner{
-  padding:9px 12px;
-  border-radius:8px;
-  font-size:12px;
-  margin-bottom:12px;
-  line-height:1.4;
-}
-.banner.poya{background:var(--poya-bg);color:var(--poya-text);border:1px solid var(--poya-border);font-weight:600;}
-.banner.edited{background:var(--edited-bg);color:var(--edited-text);border:1px solid var(--edited-border);}
-.banner.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;}
+.notice{padding:9px 12px;border-radius:9px;font-size:13px;margin-bottom:12px}
+.notice-poya{background:#fef9c3;border:1px solid #facc15;color:#713f12}
+.notice-edit{background:var(--edited-bg);border:1px solid #d8b4fe;color:var(--edited-text)}
+.notice-err{background:var(--err-bg);border:1px solid #fecaca;color:var(--err-text)}
+.notice-ok{background:var(--ok-bg);border:1px solid #bbf7d0;color:var(--ok-text)}
+.notice-warn{background:var(--warn-bg);border:1px solid #fcd34d;color:var(--warn-text)}
 
-.field{margin-bottom:12px;}
-.field label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:5px;}
-.field input,.field select,.field textarea{
-  width:100%;
-  min-height:38px;
-  padding:7px 10px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:#fff;
-  color:var(--text);
-}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,0.12);}
-.field textarea{min-height:60px;resize:vertical;}
-.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.inline-add{display:flex;gap:6px;margin-top:6px;}
-.inline-add input{flex:1;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-full{grid-column:1 / -1}
+.inline-add{display:flex;gap:8px;margin-top:6px}
+.inline-add input{flex:1}
 
-.entry-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.section-label{
+  font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;
+  margin:14px 0 8px;
+}
+.entry-list{display:flex;flex-direction:column;gap:8px}
 .entry-card{
-  border:1px solid var(--border);
-  border-left:4px solid var(--primary);
-  border-radius:10px;
-  padding:10px 12px;
-  background:#fff;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:10px;
+  border:1px solid var(--border-light);border-left:4px solid var(--primary);border-radius:10px;
+  padding:10px 12px;background:#fff;
 }
-.entry-card.off{border-left-color:#d97706;background:var(--off-bg);}
-.entry-card.leave{border-left-color:#ef4444;background:var(--leave-bg);}
-.entry-card.is-edited{border-left-color:var(--edited-accent);background:#faf5ff;}
-.entry-info{min-width:0;flex:1;}
-.entry-title{font-weight:700;font-size:14px;color:var(--text);}
-.entry-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;}
-.entry-audit{font-size:11px;color:var(--edited-text);background:#f3e8ff;display:inline-block;padding:2px 6px;border-radius:4px;margin-top:5px;}
-.entry-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;}
-
-.emp-item{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:8px 10px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  margin-bottom:6px;
-  background:#fff;
+.entry-card.off{border-left-color:var(--off-border);background:var(--off-bg)}
+.entry-card.leave{border-left-color:var(--leave-border);background:var(--leave-bg)}
+.entry-card.edited{box-shadow:0 0 0 1px #d8b4fe}
+.entry-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.entry-card-name{font-weight:800;font-size:14px}
+.entry-card-shift{font-size:13px;color:var(--muted);margin-top:2px}
+.entry-card-notes{font-size:12px;color:#334155;margin-top:4px}
+.entry-card-audit{font-size:11px;color:var(--edited-text);margin-top:4px;font-weight:600}
+.entry-card-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.confirm-bar{
+  display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);
+  font-size:12px;font-weight:700;color:var(--err-text);
 }
-.emp-tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:#e2e8f0;color:#475569;}
 
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.emp-list{display:flex;flex-direction:column;gap:8px}
+.emp-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border:1px solid var(--border-light);border-radius:9px;background:#f8fafc;
+}
+.emp-row-name{font-weight:700;font-size:14px}
+.emp-tag{font-size:11px;font-weight:700;color:var(--muted);background:#e2e8f0;padding:2px 8px;border-radius:999px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tab-btn{
-  height:34px;
-  padding:0 12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  background:#f8fafc;
-  color:var(--muted);
-  font-weight:600;
-  font-size:12px;
-  cursor:pointer;
+  padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:#fff;
+  font-size:13px;font-weight:700;color:var(--muted);
 }
-.tab-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cbd5e1;border-radius:8px;}
-.report-table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px;}
-.report-table th,.report-table td{padding:7px 9px;border:1px solid #cbd5e1;text-align:left;vertical-align:middle;}
-.report-table th{background:#2563eb;color:#fff;font-weight:700;white-space:nowrap;border-color:#1d4ed8;}
-.report-table th.center-col,.report-table td.center-col{text-align:center;}
-.report-table tr.day-spacer td{
-  height:10px;
-  padding:0;
-  background:#f1f5f9;
-  border-left:none;
-  border-right:none;
-  border-top:1px solid #94a3b8;
-  border-bottom:1px solid #94a3b8;
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.report-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;padding:10px 12px;background:#f8fafc;border:1px solid var(--border-light);border-radius:10px;
 }
-.report-table td.date-cell{
-  font-weight:700;
-  white-space:nowrap;
-  color:var(--text);
-  text-align:center;
-  vertical-align:middle;
-  background:#ffffff;
+.check-label{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer}
+.check-label input{width:16px;height:16px;accent-color:var(--primary)}
+.report-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:#fff}
+.report-table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+.report-table th{
+  background:#2563eb;color:#fff;font-weight:700;text-align:left;padding:9px 10px;border:1px solid #1d4ed8;white-space:nowrap;
 }
-.report-table tr.row-off-hl td:not(.date-cell){
-  color:var(--off-text);
-  background:var(--off-bg);
-  font-weight:600;
+.report-table td{
+  padding:7px 10px;border:1px solid #cbd5e1;vertical-align:middle;color:var(--text);
 }
-.report-table tr.row-leave-hl td:not(.date-cell){
-  color:var(--leave-text);
-  background:var(--leave-bg);
-  font-weight:700;
+.report-table td.date-merged{
+  font-weight:800;text-align:center;vertical-align:middle;background:#f8fafc;white-space:nowrap;
 }
-.report-table tr.row-edited td:not(.date-cell):last-child{
-  color:var(--edited-text);
-  font-weight:600;
+.report-table tr.spacer-row td{
+  height:10px;padding:0;background:#ffffff;border-left:none;border-right:none;
 }
-.check-line{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;cursor:pointer;}
-.check-line input{width:16px;height:16px;min-height:16px;}
+.report-table tr.row-leave td:not(.date-merged){
+  color:#dc2626;background:#fef2f2;font-weight:700;
+}
+.report-table tr.row-off td:not(.date-merged){
+  color:#b45309;background:#fffbeb;font-weight:700;
+}
 
 .toast{
-  position:fixed;
-  left:50%;
-  bottom:max(18px,env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  background:#0f172a;
-  color:#fff;
-  padding:10px 16px;
-  border-radius:10px;
-  font-size:13px;
-  font-weight:500;
-  box-shadow:0 10px 25px rgba(0,0,0,0.22);
-  z-index:200;
-  max-width:92vw;
-  text-align:center;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity 0.2s;
-}
-.toast.show{opacity:1;}
-.toast.err{background:#b91c1c;}
-.toast.ok{background:#15803d;}
-
-.divider{height:1px;background:var(--border);margin:14px 0;}
-.sec-title{margin:0 0 8px;font-size:13px;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.03em;}
-.confirm-bar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  background:#fef2f2;
-  border:1px solid #fecaca;
-  color:#991b1b;
-  padding:8px 10px;
-  border-radius:8px;
-  font-size:12px;
-  margin-top:8px;
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:3000;
+  background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;
 }
 
-@media (max-width:680px){
-  .app{padding:10px 8px max(20px,env(safe-area-inset-bottom));}
-  .brand h1{font-size:17px;}
-  .controls{padding:8px;gap:8px;}
-  .nav-group{width:100%;justify-content:space-between;}
-  .month-title{font-size:15px;flex:1;}
-  .select-inline{flex:1;}
-  .actions{width:100%;}
-  .actions .btn{flex:1;padding:0 8px;font-size:12px;}
-  .cell{min-height:84px;padding:4px;}
-  .row-2{grid-template-columns:1fr;}
-  input,select,textarea{font-size:16px!important;}
+@media (max-width:640px){
+  .app-wrap{padding:10px 8px 28px}
+  .topbar{padding:10px 12px}
+  .brand-title{font-size:16px}
+  .controls-bar{padding:8px 10px}
+  .form-grid{grid-template-columns:1fr}
+  .day-cell{min-height:84px;padding:4px}
+  .hours-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hour-total{font-size:18px}
 }
 @media (max-width:520px){
-  .modal-backdrop{align-items:flex-end;padding:0;}
-  .modal,.modal.wide{
-    max-width:100%;
-    max-height:92dvh;
-    border-radius:16px 16px 0 0;
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{
+    max-width:100%;max-height:92vh;border-radius:18px 18px 0 0;
+    padding-bottom:env(safe-area-inset-bottom);
   }
-  .modal-foot .btn{flex:1;height:42px;}
-  .btn{min-height:38px;}
-  .btn-sm{min-height:34px;}
+  input,select,textarea{font-size:16px!important}
+  .nav-select{font-size:14px!important;padding:6px 8px}
 }
 @media (max-width:480px){
-  .weekday{font-size:10px;padding:7px 1px;}
-  .cell{min-height:66px;padding:3px;gap:2px;}
-  .day-num{font-size:12px;}
-  .cell.today .day-num{min-width:20px;height:20px;font-size:11px;padding:0 4px;}
-  .tag{font-size:8px;padding:1px 3px;}
-  .poya-label,.chips{display:none;}
-  .micro-dots{display:flex;}
+  .dow-cell{font-size:10px;padding:7px 2px}
+  .day-cell{min-height:60px;padding:3px}
+  .day-num{font-size:12px}
+  .badge{font-size:8px;padding:1px 3px}
+  .poya-name{display:none}
+  .day-entries{display:none}
+  .micro-dots{display:flex}
+  .hours-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 
-<div id="authScreen" class="auth-screen">
+<div id="authOverlay" class="auth-overlay">
   <div class="auth-card">
     <div class="auth-brand">
-      <div class="auth-icon">RP</div>
+      <div class="auth-logo">RP</div>
       <div>
-        <h1>Roster Planner</h1>
+        <div class="auth-title">Roster Planner</div>
+        <div class="auth-sub">Sign in to manage shifts and reports</div>
       </div>
     </div>
-    <p class="auth-sub">Sign in with your account to view and update the roster.</p>
-    <div id="authError" class="auth-error hidden"></div>
-    <div id="authOk" class="auth-ok hidden"></div>
-    <form id="authForm" autocomplete="on">
+    <div id="authMsg" class="auth-err hidden"></div>
+    <form id="loginForm">
       <div class="field">
         <label for="authEmail">Email</label>
-        <input id="authEmail" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com" required>
+        <input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com" required>
       </div>
       <div class="field">
         <label for="authPassword">Password</label>
         <div class="pw-wrap">
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-          <button type="button" id="pwToggleBtn" class="pw-toggle">Show</button>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+          <button type="button" id="togglePwBtn" class="pw-toggle">Show</button>
         </div>
       </div>
       <div class="auth-actions">
-        <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-btn-main">Sign In</button>
-        <button type="button" id="authResetBtn" class="auth-link">Forgot password?</button>
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-full">Sign In</button>
+        <button type="button" id="forgotPwBtn" class="link-btn">Forgot password?</button>
       </div>
     </form>
   </div>
 </div>
 
-<div id="appRoot" class="app hidden">
+<div id="appWrap" class="app-wrap hidden">
   <header class="topbar">
-    <div class="brand">
-      <h1>Roster Planner</h1>
-      <div class="status-row">
-        <span id="poyaStatus" class="pill warn">Poya: syncing</span>
-        <span id="dbStatus" class="pill">DB: idle</span>
-        <span id="userPill" class="pill user" title=""></span>
-      </div>
+    <div class="brand-row">
+      <div class="brand-icon">RP</div>
+      <div class="brand-title">Roster Planner Calendar</div>
     </div>
-    <div class="actions">
-      <button class="btn" id="btnEmployees">Employees</button>
-      <button class="btn" id="btnReports">Reports</button>
-      <button class="btn" id="btnDb">DB</button>
-      <button class="btn btn-danger" id="btnLogout">Logout</button>
+    <div class="top-actions">
+      <span id="dbStatusPill" class="pill"><span class="pill-dot"></span><span id="dbStatusText">Local</span></span>
+      <span id="poyaStatusPill" class="pill"><span class="pill-dot"></span><span id="poyaStatusText">Poya</span></span>
+      <span id="userEmailPill" class="pill" title="Signed in account"></span>
+      <button type="button" id="openEmployeesBtn" class="btn btn-sm">Employees</button>
+      <button type="button" id="openReportsBtn" class="btn btn-sm btn-primary">Reports</button>
+      <button type="button" id="openDbBtn" class="btn btn-sm">DB</button>
+      <button type="button" id="logoutBtn" class="btn btn-sm">Logout</button>
     </div>
   </header>
 
-  <section class="controls">
+  <section class="controls-bar">
     <div class="nav-group">
-      <button class="btn" id="btnPrev" aria-label="Previous month">&larr;</button>
-      <button class="btn" id="btnToday">Today</button>
-      <button class="btn" id="btnNext" aria-label="Next month">&rarr;</button>
-      <h2 id="monthTitle" class="month-title"></h2>
+      <button type="button" id="prevMonthBtn" class="btn btn-sm">&larr; Prev</button>
+      <select id="monthSelect" class="nav-select"></select>
+      <select id="yearSelect" class="nav-select"></select>
+      <button type="button" id="nextMonthBtn" class="btn btn-sm">Next &rarr;</button>
+      <button type="button" id="todayBtn" class="btn btn-sm">Today</button>
     </div>
-    <div class="nav-group">
-      <select id="monthSelect" class="select-inline" aria-label="Select month"></select>
-      <select id="yearSelect" class="select-inline" aria-label="Select year"></select>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--poya-bg);border-color:var(--poya-border)"></span>Poya Day</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--edited-bg);border-color:var(--edited-border)"></span>Edited</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--off-bg);border-color:var(--off-border)"></span>Off Day</span>
+      <span class="leg-item"><span class="leg-swatch" style="background:var(--leave-bg);border-color:var(--leave-border)"></span>Leave</span>
     </div>
   </section>
 
-  <div class="legend">
-    <span class="legend-item"><span class="swatch poya"></span>Full Moon Poya</span>
-    <span class="legend-item"><span class="swatch edited"></span>Edited Date</span>
-    <span class="legend-item"><span class="swatch off"></span>Off Day</span>
-    <span class="legend-item"><span class="swatch leave"></span>Leave</span>
-  </div>
+  <section class="hours-card" aria-label="Monthly working hours">
+    <div class="hours-head">
+      <div class="hours-title" id="hoursTitle">Monthly Working Hours</div>
+      <div class="hours-sub">Updates automatically when roster changes</div>
+    </div>
+    <div id="hoursGrid" class="hours-grid"></div>
+  </section>
 
   <main class="cal-card">
-    <div class="weekdays">
-      <div class="weekday">Sun</div>
-      <div class="weekday">Mon</div>
-      <div class="weekday">Tue</div>
-      <div class="weekday">Wed</div>
-      <div class="weekday">Thu</div>
-      <div class="weekday">Fri</div>
-      <div class="weekday">Sat</div>
+    <div class="dow-row">
+      <div class="dow-cell">Sun</div>
+      <div class="dow-cell">Mon</div>
+      <div class="dow-cell">Tue</div>
+      <div class="dow-cell">Wed</div>
+      <div class="dow-cell">Thu</div>
+      <div class="dow-cell">Fri</div>
+      <div class="dow-cell">Sat</div>
     </div>
-    <div id="calGrid" class="grid"></div>
+    <div id="calGrid" class="cal-grid"></div>
   </main>
 </div>
 
-<div id="dayModal" class="modal-backdrop hidden">
-  <div class="modal">
+<div id="dayModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2 id="dayModalTitle">Date</h2>
-      <button class="close-btn" data-close="dayModal" aria-label="Close">&times;</button>
+      <div>
+        <div id="dayModalTitle" class="modal-title">Roster Date</div>
+        <div id="dayModalSub" class="modal-sub"></div>
+      </div>
+      <button type="button" class="close-btn" data-close="dayModalBackdrop">&times;</button>
     </div>
     <div class="modal-body">
-      <div id="dayPoyaBanner" class="banner poya hidden"></div>
-      <div id="dayEditBanner" class="banner edited hidden"></div>
-
-      <div class="sec-title">Saved Roster Entries</div>
-      <div id="entryList" class="entry-list"></div>
-
-      <div class="divider"></div>
-      <div id="formTitle" class="sec-title">Add Roster Entry</div>
+      <div id="dayPoyaBanner" class="notice notice-poya hidden"></div>
+      <div id="dayEditBanner" class="notice notice-edit hidden"></div>
+      <div id="dayErrorBanner" class="notice notice-err hidden"></div>
 
       <form id="entryForm">
-        <input type="hidden" id="editingEntryId">
-        <div class="row-2">
+        <div class="form-grid">
           <div class="field">
             <label for="empSelect">Employee</label>
-            <select id="empSelect"></select>
-            <div id="inlineAddWrap" class="inline-add hidden">
-              <input id="inlineEmpName" type="text" placeholder="New employee name">
-              <button type="button" class="btn btn-sm btn-primary" id="btnInlineAddEmp">Add</button>
-            </div>
+            <select id="empSelect" required></select>
           </div>
           <div class="field">
             <label for="shiftSelect">Shift / Status</label>
-            <select id="shiftSelect"></select>
+            <select id="shiftSelect" required></select>
+          </div>
+          <div id="offSlotWrap" class="field form-full hidden">
+            <label for="offSlotSelect">Off Day Time Slot (used as Not Working on Main Report)</label>
+            <select id="offSlotSelect"></select>
+          </div>
+          <div id="editedByWrap" class="field form-full hidden">
+            <label for="editedByInput">Edited By (Required)</label>
+            <input id="editedByInput" type="text" list="editedByList" placeholder="Enter your name">
+            <datalist id="editedByList"></datalist>
+          </div>
+          <div class="field form-full">
+            <label for="notesInput">Notes</label>
+            <input id="notesInput" type="text" placeholder="Optional note">
           </div>
         </div>
-
-        <div id="offSlotWrap" class="field hidden">
-          <label for="offSlotSelect">Off Day Time Slot (used as Not Working in Main Report)</label>
-          <select id="offSlotSelect"></select>
-        </div>
-
-        <div class="field">
-          <label for="entryNotes">Notes (optional, e.g. - Short leave)</label>
-          <input id="entryNotes" type="text" placeholder="Optional note">
-        </div>
-
-        <div id="editedByWrap" class="field hidden">
-          <label for="editedByInput">Edited By (required when changing saved entry)</label>
-          <input id="editedByInput" type="text" list="empDatalist" placeholder="Enter your name">
-          <datalist id="empDatalist"></datalist>
-        </div>
-
-        <div class="actions" style="margin-top:8px;">
-          <button type="submit" class="btn btn-primary" id="btnSaveEntry">Save Entry</button>
-          <button type="button" class="btn hidden" id="btnCancelEdit">Cancel Edit</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" id="saveEntryBtn" class="btn btn-primary">Add Entry</button>
+          <button type="button" id="cancelEditBtn" class="btn hidden">Cancel Edit</button>
         </div>
       </form>
+
+      <div class="section-label">Quick Add New Employee</div>
+      <div class="inline-add">
+        <input id="inlineEmpInput" type="text" placeholder="New employee full name">
+        <button type="button" id="inlineEmpAddBtn" class="btn btn-sm">+ Add New Employee</button>
+      </div>
+
+      <div class="section-label">Saved Entries</div>
+      <div id="dayEntriesList" class="entry-list"></div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn" data-close="dayModal">Close</button>
+      <button type="button" class="btn" data-close="dayModalBackdrop">Close</button>
     </div>
   </div>
 </div>
 
-<div id="empModal" class="modal-backdrop hidden">
-  <div class="modal">
+<div id="employeesModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2>Manage Employees</h2>
-      <button class="close-btn" data-close="empModal" aria-label="Close">&times;</button>
+      <div>
+        <div class="modal-title">Employees</div>
+        <div class="modal-sub">Default employees are protected</div>
+      </div>
+      <button type="button" class="close-btn" data-close="employeesModalBackdrop">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="field">
-        <label for="newEmpInput">Add New Employee</label>
-        <div class="inline-add">
-          <input id="newEmpInput" type="text" placeholder="Full name">
-          <button type="button" class="btn btn-primary" id="btnAddEmp">Add</button>
-        </div>
+      <div id="empModalMsg" class="notice notice-err hidden"></div>
+      <div class="inline-add" style="margin-bottom:14px">
+        <input id="modalEmpInput" type="text" placeholder="Employee full name">
+        <button type="button" id="modalEmpAddBtn" class="btn btn-primary">+ Add</button>
       </div>
-      <div class="divider"></div>
-      <div id="empList"></div>
+      <div id="empManagerList" class="emp-list"></div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn" data-close="empModal">Close</button>
+      <button type="button" class="btn" data-close="employeesModalBackdrop">Close</button>
     </div>
   </div>
 </div>
 
-<div id="dbModal" class="modal-backdrop hidden">
-  <div class="modal">
+<div id="reportsModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal modal-wide" role="dialog" aria-modal="true">
     <div class="modal-head">
-      <h2>Firebase Database Sync</h2>
-      <button class="close-btn" data-close="dbModal" aria-label="Close">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div id="dbInfoBanner" class="banner info"></div>
-      <div class="field">
-        <label for="dbUrlInput">Realtime Database URL</label>
-        <input id="dbUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com">
+      <div>
+        <div class="modal-title">Roster Reports</div>
+        <div id="reportModalSub" class="modal-sub"></div>
       </div>
-      <div class="field">
-        <label for="dbTokenInput">Manual Auth Token (optional, overrides signed-in token)</label>
-        <input id="dbTokenInput" type="password" placeholder="Leave blank when signed in">
-      </div>
-      <div class="actions" style="margin-top:10px;">
-        <button type="button" class="btn btn-primary" id="btnDbConnect">Connect &amp; Sync</button>
-        <button type="button" class="btn" id="btnDbPushAll">Push Local Data</button>
-        <button type="button" class="btn btn-danger" id="btnDbDisconnect">Disconnect</button>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button type="button" class="btn" data-close="dbModal">Close</button>
-    </div>
-  </div>
-</div>
-
-<div id="reportModal" class="modal-backdrop hidden">
-  <div class="modal wide">
-    <div class="modal-head">
-      <h2>Roster Reports</h2>
-      <button class="close-btn" data-close="reportModal" aria-label="Close">&times;</button>
+      <button type="button" class="close-btn" data-close="reportsModalBackdrop">&times;</button>
     </div>
     <div class="modal-body">
       <div class="tabs">
-        <button type="button" class="tab-btn active" data-report="first15">15th-Day (1–15)</button>
-        <button type="button" class="tab-btn" data-report="secondHalf">Detailed (16–End)</button>
-        <button type="button" class="tab-btn" data-report="main">Main Report (Full Month)</button>
+        <button type="button" class="tab-btn active" data-report-tab="first15">15th-Day (1–15)</button>
+        <button type="button" class="tab-btn" data-report-tab="secondHalf">Detailed (16–End)</button>
+        <button type="button" class="tab-btn" data-report-tab="mainFull">Main Report (Full Month)</button>
       </div>
-      <label class="check-line">
-        <input type="checkbox" id="chkIncludeCodes">
-        <span>Include shift codes as a separate column (e.g. - QADWB01)</span>
-      </label>
-      <div id="reportMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
-      <div class="table-wrap">
-        <table class="report-table">
-          <thead id="reportHead"></thead>
-          <tbody id="reportBody"></tbody>
-        </table>
+      <div id="mainReportNote" class="notice notice-warn hidden">Main Report hides Leave rows and shows Off Day as Not Working. Switch to 15th-Day (1–15) or Detailed (16–End) to view Leave rows in red.</div>
+      <div class="report-controls">
+        <label class="check-label">
+          <input type="checkbox" id="includeCodesCheck">
+          Include shift codes
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="exportPdfBtn" class="btn btn-primary btn-sm">Export PDF</button>
+          <button type="button" id="exportExcelBtn" class="btn btn-sm">Export Excel</button>
+        </div>
       </div>
+      <div id="reportPreviewContainer" class="report-table-wrap"></div>
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn" id="btnExportPdf">Download PDF</button>
-      <button type="button" class="btn btn-primary" id="btnExportXlsx">Download Excel</button>
-      <button type="button" class="btn" data-close="reportModal">Close</button>
+      <button type="button" class="btn" data-close="reportsModalBackdrop">Close</button>
     </div>
   </div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="dbModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Database Sync Settings</div>
+        <div class="modal-sub">Firebase Realtime Database (REST)</div>
+      </div>
+      <button type="button" class="close-btn" data-close="dbModalBackdrop">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="dbModalMsg" class="notice hidden"></div>
+      <div class="field">
+        <label for="dbUrlInput">Database URL</label>
+        <input id="dbUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com">
+      </div>
+      <div class="field">
+        <label for="dbTokenInput">Manual Auth Token Override (Optional)</label>
+        <input id="dbTokenInput" type="text" placeholder="Leave blank to use login session token">
+      </div>
+      <label class="check-label" style="margin-bottom:12px">
+        <input type="checkbox" id="dbDisableCheck">
+        Work offline only (disable Firebase sync)
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="saveDbBtn" class="btn btn-primary">Save & Sync</button>
+        <button type="button" id="syncNowBtn" class="btn">Sync Now</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="dbModalBackdrop">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastEl" class="toast hidden"></div>
 
 <script>
-(function(){
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAraf_g1IUy35nGpkzNb-3cX02P8IwwKKQ",
-    authDomain: "roster-plan-9e81b.firebaseapp.com",
-    databaseURL: "https://roster-plan-9e81b-default-rtdb.firebaseio.com",
-    projectId: "roster-plan-9e81b",
-    storageBucket: "roster-plan-9e81b.firebasestorage.app",
-    messagingSenderId: "275126977829",
-    appId: "1:275126977829:web:b9b175335b08a78c2086cc"
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAraf_g1IUy35nGpkzNb-3cX02P8IwwKKQ",
+  authDomain: "roster-plan-9e81b.firebaseapp.com",
+  databaseURL: "https://roster-plan-9e81b-default-rtdb.firebaseio.com",
+  projectId: "roster-plan-9e81b",
+  storageBucket: "roster-plan-9e81b.firebasestorage.app",
+  messagingSenderId: "275126977829",
+  appId: "1:275126977829:web:b9b175335b08a78c2086cc"
+};
+
+const STORAGE_KEYS = {
+  entries: "rp_entries_v2",
+  customEmps: "rp_custom_emps_v2",
+  dbUrl: "rp_db_url_v2",
+  dbToken: "rp_db_token_v2",
+  dbDisabled: "rp_db_disabled_v2",
+  authSession: "rp_auth_session_v1",
+  poyaCache: "rp_poya_cache_v1"
+};
+
+const DEFAULT_EMPLOYEES = [
+  "Champika Ruwan",
+  "Bhawantha Madumadawa",
+  "Pasidu Dhanushka"
+];
+
+const WORKING_SHIFTS = [
+  { code: "QADWB01", label: "6.00am - 2.00pm", hours: 8 },
+  { code: "QADWB02", label: "2.00pm - 10.00pm", hours: 8 },
+  { code: "QADWB03", label: "10.00pm - 6.00am", hours: 8 },
+  { code: "QADWB04", label: "6.00am - 6.00pm", hours: 12 },
+  { code: "QADWB05", label: "6.00pm - 6.00am", hours: 12 }
+];
+
+const SHIFT_MAP = {
+  QADWB01: { code: "QADWB01", label: "6.00am - 2.00pm", hours: 8, kind: "work" },
+  QADWB02: { code: "QADWB02", label: "2.00pm - 10.00pm", hours: 8, kind: "work" },
+  QADWB03: { code: "QADWB03", label: "10.00pm - 6.00am", hours: 8, kind: "work" },
+  QADWB04: { code: "QADWB04", label: "6.00am - 6.00pm", hours: 12, kind: "work" },
+  QADWB05: { code: "QADWB05", label: "6.00pm - 6.00am", hours: 12, kind: "work" },
+  QADWV01: { code: "QADWB01", label: "6.00am - 2.00pm", hours: 8, kind: "work" },
+  QADWV02: { code: "QADWB02", label: "2.00pm - 10.00pm", hours: 8, kind: "work" },
+  QADWV03: { code: "QADWB03", label: "10.00pm - 6.00am", hours: 8, kind: "work" },
+  QADWV04: { code: "QADWB04", label: "6.00am - 6.00pm", hours: 12, kind: "work" },
+  QADWV05: { code: "QADWB05", label: "6.00pm - 6.00am", hours: 12, kind: "work" },
+  morning: { code: "QADWB01", label: "6.00am - 2.00pm", hours: 8, kind: "work" },
+  evening: { code: "QADWB02", label: "2.00pm - 10.00pm", hours: 8, kind: "work" },
+  night: { code: "QADWB03", label: "10.00pm - 6.00am", hours: 8, kind: "work" },
+  off: { code: "", label: "Off Day", hours: 0, kind: "off" },
+  leave: { code: "", label: "Leave", hours: 0, kind: "leave" }
+};
+
+const SHIFT_ORDER = {
+  QADWB01: 1,
+  QADWB02: 2,
+  QADWB03: 3,
+  QADWB04: 4,
+  QADWB05: 5,
+  off: 6,
+  leave: 7
+};
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+const FALLBACK_POYA = {
+  2026: {
+    "2026-01-03": "Duruthu Full Moon Poya Day",
+    "2026-02-01": "Navam Full Moon Poya Day",
+    "2026-03-02": "Medin Full Moon Poya Day",
+    "2026-04-01": "Bak Full Moon Poya Day",
+    "2026-05-01": "Vesak Full Moon Poya Day",
+    "2026-05-30": "Adhi Poson Full Moon Poya Day",
+    "2026-06-29": "Poson Full Moon Poya Day",
+    "2026-07-29": "Esala Full Moon Poya Day",
+    "2026-08-27": "Nikini Full Moon Poya Day",
+    "2026-09-26": "Binara Full Moon Poya Day",
+    "2026-10-25": "Vap Full Moon Poya Day",
+    "2026-11-24": "Ill Full Moon Poya Day",
+    "2026-12-23": "Unduwap Full Moon Poya Day"
+  },
+  2027: {
+    "2027-01-22": "Duruthu Full Moon Poya Day",
+    "2027-02-20": "Navam Full Moon Poya Day",
+    "2027-03-22": "Medin Full Moon Poya Day",
+    "2027-04-20": "Bak Full Moon Poya Day",
+    "2027-05-19": "Vesak Full Moon Poya Day",
+    "2027-06-18": "Poson Full Moon Poya Day",
+    "2027-07-18": "Esala Full Moon Poya Day",
+    "2027-08-16": "Nikini Full Moon Poya Day",
+    "2027-09-15": "Binara Full Moon Poya Day",
+    "2027-10-15": "Vap Full Moon Poya Day",
+    "2027-11-13": "Ill Full Moon Poya Day",
+    "2027-12-13": "Unduvap Full Moon Poya Day"
+  }
+};
+
+const nowRef = new Date();
+const defaultYear = nowRef.getFullYear() >= 2026 && nowRef.getFullYear() <= 2028 ? nowRef.getFullYear() : 2026;
+const state = {
+  viewYear: defaultYear,
+  viewMonth: nowRef.getMonth(),
+  entries: {},
+  customEmployees: [],
+  poyaByYear: {},
+  poyaCache: {},
+  selectedDate: null,
+  editingEntryId: null,
+  confirmDeleteId: null,
+  reportTab: "first15",
+  authSession: null,
+  dbUrl: FIREBASE_CONFIG.databaseURL,
+  dbToken: "",
+  dbDisabled: false,
+  toastTimer: null
+};
+
+function safeGet(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch (e) {}
+}
+
+function safeRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (e) {}
+}
+
+function safeJsonGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toastEl");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+function normalizeShift(code) {
+  if (!code) return "QADWB01";
+  if (code === "off" || code === "leave") return code;
+  const info = SHIFT_MAP[code];
+  if (info && info.code) return info.code;
+  return code;
+}
+
+function getShiftInfo(code) {
+  return SHIFT_MAP[code] || SHIFT_MAP[normalizeShift(code)] || { code: String(code || ""), label: String(code || ""), hours: 0, kind: "work" };
+}
+
+function getAllEmployees() {
+  const seen = new Set();
+  const list = [];
+  for (const name of DEFAULT_EMPLOYEES) {
+    const clean = String(name || "").trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      list.push(clean);
+    }
+  }
+  for (const name of state.customEmployees) {
+    const clean = String(name || "").trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      list.push(clean);
+    }
+  }
+  return list;
+}
+
+function isDefaultEmployee(name) {
+  const low = String(name || "").trim().toLowerCase();
+  return DEFAULT_EMPLOYEES.some(e => e.toLowerCase() === low);
+}
+
+function formatDateKey(y, m, d) {
+  return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function getDaysInMonth(y, m) {
+  return new Date(y, m + 1, 0).getDate();
+}
+
+function getTodayKey() {
+  const t = new Date();
+  return formatDateKey(t.getFullYear(), t.getMonth(), t.getDate());
+}
+
+function generateId() {
+  return "e_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+function getDefaultEditorName() {
+  if (!state.authSession || !state.authSession.email) return "";
+  return state.authSession.email.split("@")[0];
+}
+
+function setStatusPill(pillId, textId, level, text) {
+  const pill = document.getElementById(pillId);
+  const label = document.getElementById(textId);
+  pill.classList.remove("ok", "warn", "err");
+  if (level) pill.classList.add(level);
+  label.textContent = text;
+}
+
+function loadLocalData() {
+  const entries = safeJsonGet(STORAGE_KEYS.entries, {});
+  state.entries = entries && typeof entries === "object" ? entries : {};
+  const custom = safeJsonGet(STORAGE_KEYS.customEmps, []);
+  state.customEmployees = Array.isArray(custom) ? custom : [];
+  state.dbUrl = safeGet(STORAGE_KEYS.dbUrl, FIREBASE_CONFIG.databaseURL) || FIREBASE_CONFIG.databaseURL;
+  state.dbToken = safeGet(STORAGE_KEYS.dbToken, "");
+  state.dbDisabled = safeGet(STORAGE_KEYS.dbDisabled, "0") === "1";
+  const cache = safeJsonGet(STORAGE_KEYS.poyaCache, {});
+  state.poyaCache = cache && typeof cache === "object" ? cache : {};
+  state.authSession = safeJsonGet(STORAGE_KEYS.authSession, null);
+}
+
+function saveLocalEntries() {
+  safeSet(STORAGE_KEYS.entries, JSON.stringify(state.entries));
+}
+
+function saveLocalEmployees() {
+  safeSet(STORAGE_KEYS.customEmps, JSON.stringify(state.customEmployees));
+}
+
+function saveAuthSession(session) {
+  state.authSession = session;
+  if (session) {
+    safeSet(STORAGE_KEYS.authSession, JSON.stringify(session));
+  } else {
+    safeRemove(STORAGE_KEYS.authSession);
+  }
+}
+
+function showAuthMsg(text, isOk) {
+  const el = document.getElementById("authMsg");
+  el.textContent = text;
+  el.className = isOk ? "auth-ok" : "auth-err";
+}
+
+function clearAuthMsg() {
+  document.getElementById("authMsg").classList.add("hidden");
+}
+
+function mapFirebaseAuthError(code) {
+  const map = {
+    INVALID_LOGIN_CREDENTIALS: "Invalid email or password.",
+    EMAIL_NOT_FOUND: "No account found with this email.",
+    INVALID_PASSWORD: "Incorrect password.",
+    USER_DISABLED: "This account has been disabled.",
+    TOO_MANY_ATTEMPTS_TRY_LATER: "Too many failed attempts. Please try again later.",
+    INVALID_EMAIL: "Please enter a valid email address."
   };
+  return map[code] || ("Sign-in failed: " + (code || "Unknown error"));
+}
 
-  const DEFAULT_EMPLOYEES = [
-    "Champika Ruwan",
-    "Bhawantha Madumadawa",
-    "Pasidu Dhanushka"
-  ];
-
-  const SHIFTS = [
-    { code: "QADWB01", label: "QADWB01 (6.00am - 2.00pm)", time: "6.00am - 2.00pm", type: "work" },
-    { code: "QADWB02", label: "QADWB02 (2.00pm - 10.00pm)", time: "2.00pm - 10.00pm", type: "work" },
-    { code: "QADWB03", label: "QADWB03 (10.00pm - 6.00am)", time: "10.00pm - 6.00am", type: "work" },
-    { code: "QADWB04", label: "QADWB04 (6.00am - 6.00pm)", time: "6.00am - 6.00pm", type: "work" },
-    { code: "QADWB05", label: "QADWB05 (6.00pm - 6.00am)", time: "6.00pm - 6.00am", type: "work" },
-    { code: "off", label: "Off Day", time: "", type: "off" },
-    { code: "leave", label: "Leave", time: "", type: "leave" }
-  ];
-
-  const SHIFT_MAP = {
-    QADWB01: SHIFTS[0],
-    QADWB02: SHIFTS[1],
-    QADWB03: SHIFTS[2],
-    QADWB04: SHIFTS[3],
-    QADWB05: SHIFTS[4],
-    QADWV01: SHIFTS[0],
-    QADWV02: SHIFTS[1],
-    QADWV03: SHIFTS[2],
-    QADWV04: SHIFTS[3],
-    QADWV05: SHIFTS[4],
-    morning: SHIFTS[0],
-    evening: SHIFTS[1],
-    night: SHIFTS[2],
-    off: SHIFTS[5],
-    leave: SHIFTS[6]
+async function firebaseSignIn(email, password) {
+  const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, returnSecureToken: true })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const code = data && data.error && data.error.message ? data.error.message.split(" ")[0] : "ERROR";
+    throw new Error(mapFirebaseAuthError(code));
+  }
+  const expiresInMs = (parseInt(data.expiresIn, 10) || 3600) * 1000;
+  return {
+    uid: data.localId,
+    email: data.email,
+    idToken: data.idToken,
+    refreshToken: data.refreshToken,
+    expiresAt: Date.now() + expiresInMs - 60000
   };
+}
 
-  const CBSL_POYA = {
-    2026: {
-      "2026-01-03": "Duruthu Full Moon Poya Day",
-      "2026-02-01": "Navam Full Moon Poya Day",
-      "2026-03-02": "Medin Full Moon Poya Day",
-      "2026-04-01": "Bak Full Moon Poya Day",
-      "2026-05-01": "Vesak Full Moon Poya Day",
-      "2026-05-30": "Adhi Poson Full Moon Poya Day",
-      "2026-06-29": "Poson Full Moon Poya Day",
-      "2026-07-29": "Esala Full Moon Poya Day",
-      "2026-08-27": "Nikini Full Moon Poya Day",
-      "2026-09-26": "Binara Full Moon Poya Day",
-      "2026-10-25": "Vap Full Moon Poya Day",
-      "2026-11-24": "Ill Full Moon Poya Day",
-      "2026-12-23": "Unduwap Full Moon Poya Day"
+async function refreshIdTokenIfNeeded() {
+  if (!state.authSession || !state.authSession.refreshToken) return null;
+  if (Date.now() < (state.authSession.expiresAt || 0)) {
+    return state.authSession.idToken;
+  }
+  try {
+    const url = `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const body = new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: state.authSession.refreshToken
+    });
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    });
+    if (!res.ok) {
+      saveAuthSession(null);
+      showLoginGate();
+      return null;
+    }
+    const data = await res.json();
+    const updated = {
+      uid: state.authSession.uid,
+      email: state.authSession.email,
+      idToken: data.id_token,
+      refreshToken: data.refresh_token,
+      expiresAt: Date.now() + ((parseInt(data.expires_in, 10) || 3600) * 1000) - 60000
+    };
+    saveAuthSession(updated);
+    return updated.idToken;
+  } catch (e) {
+    return state.authSession.idToken || null;
+  }
+}
+
+async function firebaseSendPasswordReset(email) {
+  const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestType: "PASSWORD_RESET", email })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const code = data && data.error && data.error.message ? data.error.message.split(" ")[0] : "ERROR";
+    throw new Error(mapFirebaseAuthError(code));
+  }
+}
+
+function showLoginGate() {
+  document.getElementById("authOverlay").classList.remove("hidden");
+  document.getElementById("appWrap").classList.add("hidden");
+}
+
+function showAppShell() {
+  document.getElementById("authOverlay").classList.add("hidden");
+  document.getElementById("appWrap").classList.remove("hidden");
+  document.getElementById("userEmailPill").textContent = state.authSession ? state.authSession.email : "";
+}
+
+async function getActiveAuthToken() {
+  const manual = String(state.dbToken || "").trim();
+  if (manual) return manual;
+  return await refreshIdTokenIfNeeded();
+}
+
+function buildDbEndpoint(path, token) {
+  const base = String(state.dbUrl || FIREBASE_CONFIG.databaseURL).replace(/\/+$/, "");
+  const cleanPath = String(path || "").replace(/^\/+/, "");
+  const url = `${base}/${cleanPath}.json`;
+  return token ? `${url}?auth=${encodeURIComponent(token)}` : url;
+}
+
+async function syncFromFirebase() {
+  if (state.dbDisabled || !state.dbUrl) {
+    setStatusPill("dbStatusPill", "dbStatusText", "warn", "Offline");
+    return false;
+  }
+  setStatusPill("dbStatusPill", "dbStatusText", "", "Syncing...");
+  try {
+    const token = await getActiveAuthToken();
+    const [entriesRes, empsRes] = await Promise.all([
+      fetch(buildDbEndpoint("rosterEntries", token)),
+      fetch(buildDbEndpoint("customEmployees", token))
+    ]);
+    if (!entriesRes.ok || !empsRes.ok) {
+      throw new Error("HTTP " + entriesRes.status + "/" + empsRes.status);
+    }
+    const entriesData = await entriesRes.json();
+    const empsData = await empsRes.json();
+    if (entriesData && typeof entriesData === "object") {
+      state.entries = entriesData;
+      saveLocalEntries();
+    }
+    if (Array.isArray(empsData)) {
+      state.customEmployees = empsData.filter(Boolean);
+      saveLocalEmployees();
+    } else if (empsData && typeof empsData === "object") {
+      state.customEmployees = Object.values(empsData).filter(Boolean);
+      saveLocalEmployees();
+    }
+    setStatusPill("dbStatusPill", "dbStatusText", "ok", "Synced");
+    renderCalendar();
+    renderMonthlyHours();
+    return true;
+  } catch (e) {
+    setStatusPill("dbStatusPill", "dbStatusText", "err", "Local only");
+    return false;
+  }
+}
+
+async function pushEntryToFirebase(dateKey, entryId, entryObj) {
+  if (state.dbDisabled || !state.dbUrl) return;
+  try {
+    const token = await getActiveAuthToken();
+    const res = await fetch(buildDbEndpoint(`rosterEntries/${dateKey}/${entryId}`, token), {
+      method: entryObj ? "PUT" : "DELETE",
+      headers: entryObj ? { "Content-Type": "application/json" } : undefined,
+      body: entryObj ? JSON.stringify(entryObj) : undefined
+    });
+    if (res.ok) {
+      setStatusPill("dbStatusPill", "dbStatusText", "ok", "Synced");
+    } else {
+      setStatusPill("dbStatusPill", "dbStatusText", "err", "Sync err");
+    }
+  } catch (e) {
+    setStatusPill("dbStatusPill", "dbStatusText", "err", "Sync err");
+  }
+}
+
+async function pushEmployeesToFirebase() {
+  if (state.dbDisabled || !state.dbUrl) return;
+  try {
+    const token = await getActiveAuthToken();
+    const res = await fetch(buildDbEndpoint("customEmployees", token), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state.customEmployees)
+    });
+    if (res.ok) {
+      setStatusPill("dbStatusPill", "dbStatusText", "ok", "Synced");
+    } else {
+      setStatusPill("dbStatusPill", "dbStatusText", "err", "Sync err");
+    }
+  } catch (e) {
+    setStatusPill("dbStatusPill", "dbStatusText", "err", "Sync err");
+  }
+}
+
+async function loadPoyaDaysForYear(year) {
+  if (state.poyaByYear[year]) {
+    setStatusPill("poyaStatusPill", "poyaStatusText", "ok", "Poya Ready");
+    return;
+  }
+  const fallback = FALLBACK_POYA[year] ? { ...FALLBACK_POYA[year] } : {};
+  const cached = state.poyaCache[String(year)];
+  if (cached && cached.days && Date.now() - (cached.ts || 0) < 1000 * 60 * 60 * 24 * 30) {
+    state.poyaByYear[year] = { ...fallback, ...cached.days };
+    setStatusPill("poyaStatusPill", "poyaStatusText", "ok", "Poya Synced");
+    renderCalendar();
+    return;
+  }
+  let fetched = null;
+  try {
+    const res = await fetch(`https://nivadu.sandaru.one/v1/${year}`);
+    if (res.ok) {
+      const json = await res.json();
+      const items = Array.isArray(json) ? json : (Array.isArray(json.holidays) ? json.holidays : (Array.isArray(json.data) ? json.data : []));
+      const map = {};
+      for (const item of items) {
+        if (item && (item.poya || /poya/i.test(String(item.name || ""))) && !/day following/i.test(String(item.name || ""))) {
+          if (item.date) map[String(item.date).slice(0, 10)] = String(item.name || "Full Moon Poya Day");
+        }
+      }
+      if (Object.keys(map).length > 0) fetched = map;
+    }
+  } catch (e) {}
+
+  if (!fetched) {
+    try {
+      const res = await fetch(`https://induwara.lk/api/v1/holidays?year=${year}&type=public`);
+      if (res.ok) {
+        const json = await res.json();
+        const items = Array.isArray(json) ? json : (Array.isArray(json.data) ? json.data : (Array.isArray(json.holidays) ? json.holidays : []));
+        const map = {};
+        for (const item of items) {
+          const title = String(item.name || item.title || "");
+          if (/poya/i.test(title) && !/day following/i.test(title) && item.date) {
+            map[String(item.date).slice(0, 10)] = title;
+          }
+        }
+        if (Object.keys(map).length > 0) fetched = map;
+      }
+    } catch (e) {}
+  }
+
+  if (fetched) {
+    state.poyaByYear[year] = { ...fallback, ...fetched };
+    state.poyaCache[String(year)] = { ts: Date.now(), days: fetched };
+    safeSet(STORAGE_KEYS.poyaCache, JSON.stringify(state.poyaCache));
+    setStatusPill("poyaStatusPill", "poyaStatusText", "ok", "Poya Live");
+  } else {
+    state.poyaByYear[year] = fallback;
+    setStatusPill("poyaStatusPill", "poyaStatusText", Object.keys(fallback).length ? "warn" : "", Object.keys(fallback).length ? "Poya Local" : "Poya N/A");
+  }
+  renderCalendar();
+}
+
+function getPoyaName(dateKey) {
+  const y = parseInt(dateKey.slice(0, 4), 10);
+  const map = state.poyaByYear[y] || FALLBACK_POYA[y] || {};
+  return map[dateKey] || "";
+}
+
+function getEntriesForDate(dateKey) {
+  const bucket = state.entries[dateKey];
+  if (!bucket || typeof bucket !== "object") return [];
+  return Object.entries(bucket)
+    .map(([id, obj]) => ({ id, ...obj }))
+    .sort((a, b) => {
+      const oa = SHIFT_ORDER[normalizeShift(a.shift)] || 99;
+      const ob = SHIFT_ORDER[normalizeShift(b.shift)] || 99;
+      if (oa !== ob) return oa - ob;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+}
+
+function isDateEdited(dateKey) {
+  return getEntriesForDate(dateKey).some(e => Boolean(e.edited));
+}
+
+function computeHoursSummaryForRange(year, month, startDay, endDay) {
+  const stats = {};
+  for (const name of getAllEmployees()) {
+    stats[name] = { name, hours: 0, shifts: 0, offDays: 0, leaves: 0 };
+  }
+  for (let d = startDay; d <= endDay; d++) {
+    const key = formatDateKey(year, month, d);
+    const list = getEntriesForDate(key);
+    for (const entry of list) {
+      const emp = String(entry.name || "").trim();
+      if (!emp) continue;
+      if (!stats[emp]) {
+        stats[emp] = { name: emp, hours: 0, shifts: 0, offDays: 0, leaves: 0 };
+      }
+      const info = getShiftInfo(entry.shift);
+      if (info.kind === "work") {
+        stats[emp].hours += info.hours;
+        stats[emp].shifts += 1;
+      } else if (info.kind === "off") {
+        stats[emp].offDays += 1;
+      } else if (info.kind === "leave") {
+        stats[emp].leaves += 1;
+      }
+    }
+  }
+  return Object.values(stats);
+}
+
+function renderMonthlyHours() {
+  const title = document.getElementById("hoursTitle");
+  const grid = document.getElementById("hoursGrid");
+  const days = getDaysInMonth(state.viewYear, state.viewMonth);
+  title.textContent = `Monthly Working Hours — ${MONTH_NAMES[state.viewMonth]} ${state.viewYear}`;
+  const rows = computeHoursSummaryForRange(state.viewYear, state.viewMonth, 1, days);
+  grid.innerHTML = rows.map(r => `
+    <div class="hour-tile">
+      <div class="hour-name">${escapeHtml(r.name)}</div>
+      <div class="hour-total">${r.hours} hrs</div>
+      <div class="hour-meta">
+        <span>${r.shifts} shift${r.shifts === 1 ? "" : "s"}</span>
+        <span class="tag-off">${r.offDays} off</span>
+        <span class="tag-leave">${r.leaves} leave</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function initMonthYearSelectors() {
+  const ms = document.getElementById("monthSelect");
+  const ys = document.getElementById("yearSelect");
+  ms.innerHTML = MONTH_NAMES.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+  const years = [2026, 2027, 2028];
+  ys.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+  ms.value = String(state.viewMonth);
+  ys.value = String(state.viewYear);
+}
+
+function renderCalendar() {
+  document.getElementById("monthSelect").value = String(state.viewMonth);
+  document.getElementById("yearSelect").value = String(state.viewYear);
+
+  const grid = document.getElementById("calGrid");
+  const firstDow = new Date(state.viewYear, state.viewMonth, 1).getDay();
+  const daysInMonth = getDaysInMonth(state.viewYear, state.viewMonth);
+  const prevMonthDate = new Date(state.viewYear, state.viewMonth, 0);
+  const daysInPrev = prevMonthDate.getDate();
+  const todayKey = getTodayKey();
+  const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+  let html = "";
+  for (let i = 0; i < totalCells; i++) {
+    let y = state.viewYear;
+    let m = state.viewMonth;
+    let d;
+    let other = false;
+    if (i < firstDow) {
+      d = daysInPrev - firstDow + i + 1;
+      m -= 1;
+      if (m < 0) { m = 11; y -= 1; }
+      other = true;
+    } else if (i >= firstDow + daysInMonth) {
+      d = i - firstDow - daysInMonth + 1;
+      m += 1;
+      if (m > 11) { m = 0; y += 1; }
+      other = true;
+    } else {
+      d = i - firstDow + 1;
+    }
+    const key = formatDateKey(y, m, d);
+    const poya = getPoyaName(key);
+    const edited = isDateEdited(key);
+    const entries = getEntriesForDate(key);
+    const classes = ["day-cell"];
+    if (other) classes.push("other-month");
+    if (key === todayKey) classes.push("today");
+    if (poya) classes.push("poya");
+    if (edited) classes.push("edited");
+
+    let chipsHtml = "";
+    let dotsHtml = "";
+    const maxShow = 4;
+    for (let j = 0; j < entries.length; j++) {
+      const e = entries[j];
+      const info = getShiftInfo(e.shift);
+      const chipCls = info.kind === "off" ? "off" : (info.kind === "leave" ? "leave" : "");
+      if (j < maxShow) {
+        const shortLabel = info.kind === "work" ? info.code : (info.kind === "off" ? "OFF" : "LVE");
+        chipsHtml += `<div class="entry-chip ${chipCls}" title="${escapeHtml(e.name + " - " + info.label)}">${escapeHtml(shortLabel + ": " + e.name)}</div>`;
+      }
+      dotsHtml += `<span class="mdot ${chipCls}"></span>`;
+    }
+    if (entries.length > maxShow) {
+      chipsHtml += `<div class="entry-chip" style="background:#f1f5f9;color:#475569;border-left-color:#94a3b8">+${entries.length - maxShow} more</div>`;
+    }
+    if (entries.length > 0) {
+      dotsHtml += `<span class="mdot-count">${entries.length}</span>`;
+    }
+
+    html += `
+      <div class="${classes.join(" ")}" data-date="${key}">
+        <div class="day-top">
+          <span class="day-num">${d}</span>
+          <span class="badges">
+            ${poya ? `<span class="badge badge-poya">Poya</span>` : ""}
+            ${edited ? `<span class="badge badge-edited">Edited</span>` : ""}
+          </span>
+        </div>
+        ${poya ? `<div class="poya-name" title="${escapeHtml(poya)}">${escapeHtml(poya)}</div>` : ""}
+        <div class="day-entries">${chipsHtml}</div>
+        <div class="micro-dots">${dotsHtml}</div>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+}
+
+function populateOffSlotOptions(selected) {
+  const sel = document.getElementById("offSlotSelect");
+  sel.innerHTML = `<option value="">None specified</option>` + WORKING_SHIFTS.map(s =>
+    `<option value="${s.code}">${s.code} (${s.label})</option>`
+  ).join("");
+  sel.value = selected || "";
+}
+
+function refreshEditedByDatalist() {
+  const dl = document.getElementById("editedByList");
+  const names = new Set(getAllEmployees());
+  const def = getDefaultEditorName();
+  if (def) names.add(def);
+  dl.innerHTML = Array.from(names).map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+}
+
+function refreshDayDropdowns() {
+  const dateKey = state.selectedDate;
+  if (!dateKey) return;
+  const entries = getEntriesForDate(dateKey);
+  const editingId = state.editingEntryId;
+  const editingObj = editingId ? entries.find(e => e.id === editingId) : null;
+
+  const usedEmps = new Set();
+  const usedWorkShifts = new Set();
+  for (const e of entries) {
+    if (editingId && e.id === editingId) continue;
+    usedEmps.add(String(e.name || "").trim().toLowerCase());
+    const norm = normalizeShift(e.shift);
+    if (WORKING_SHIFTS.some(s => s.code === norm)) {
+      usedWorkShifts.add(norm);
+    }
+  }
+
+  const empSel = document.getElementById("empSelect");
+  const prevEmp = editingObj ? editingObj.name : empSel.value;
+  const availableEmps = getAllEmployees().filter(n => !usedEmps.has(n.toLowerCase()));
+  if (availableEmps.length === 0) {
+    empSel.innerHTML = `<option value="">All employees assigned for this day</option>`;
+  } else {
+    empSel.innerHTML = availableEmps.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    if (prevEmp && availableEmps.includes(prevEmp)) {
+      empSel.value = prevEmp;
+    }
+  }
+
+  const shiftSel = document.getElementById("shiftSelect");
+  const prevShift = editingObj ? normalizeShift(editingObj.shift) : shiftSel.value;
+  const availableShifts = [];
+  for (const s of WORKING_SHIFTS) {
+    if (!usedWorkShifts.has(s.code)) {
+      availableShifts.push({ value: s.code, text: `${s.code} (${s.label} — ${s.hours} hrs)` });
+    }
+  }
+  availableShifts.push({ value: "off", text: "Off Day (0 hrs)" });
+  availableShifts.push({ value: "leave", text: "Leave (0 hrs)" });
+
+  shiftSel.innerHTML = availableShifts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.text)}</option>`).join("");
+  if (prevShift && availableShifts.some(o => o.value === prevShift)) {
+    shiftSel.value = prevShift;
+  } else if (availableShifts.length > 0) {
+    shiftSel.value = availableShifts[0].value;
+  }
+
+  updateOffSlotVisibility();
+}
+
+function updateOffSlotVisibility() {
+  const val = document.getElementById("shiftSelect").value;
+  const wrap = document.getElementById("offSlotWrap");
+  if (val === "off") {
+    wrap.classList.remove("hidden");
+  } else {
+    wrap.classList.add("hidden");
+  }
+}
+
+function showDayError(msg) {
+  const el = document.getElementById("dayErrorBanner");
+  if (!msg) {
+    el.classList.add("hidden");
+    return;
+  }
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function resetEntryForm() {
+  state.editingEntryId = null;
+  document.getElementById("notesInput").value = "";
+  document.getElementById("offSlotSelect").value = "";
+  document.getElementById("editedByWrap").classList.add("hidden");
+  document.getElementById("dayEditBanner").classList.add("hidden");
+  document.getElementById("saveEntryBtn").textContent = "Add Entry";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+  showDayError("");
+  refreshDayDropdowns();
+}
+
+function startEditEntry(entryId) {
+  const entries = getEntriesForDate(state.selectedDate);
+  const entry = entries.find(e => e.id === entryId);
+  if (!entry) return;
+  state.editingEntryId = entryId;
+  state.confirmDeleteId = null;
+  refreshDayDropdowns();
+  document.getElementById("empSelect").value = entry.name || "";
+  document.getElementById("shiftSelect").value = normalizeShift(entry.shift);
+  document.getElementById("offSlotSelect").value = entry.offSlot ? normalizeShift(entry.offSlot) : "";
+  document.getElementById("notesInput").value = entry.notes || "";
+  refreshEditedByDatalist();
+  document.getElementById("editedByInput").value = entry.editedBy || getDefaultEditorName();
+  document.getElementById("editedByWrap").classList.remove("hidden");
+  const banner = document.getElementById("dayEditBanner");
+  banner.textContent = `Editing entry for ${entry.name}. Please confirm "Edited By" before saving.`;
+  banner.classList.remove("hidden");
+  document.getElementById("saveEntryBtn").textContent = "Save Changes";
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+  updateOffSlotVisibility();
+  showDayError("");
+  renderDayEntries();
+}
+
+function renderDayEntries() {
+  const container = document.getElementById("dayEntriesList");
+  const entries = getEntriesForDate(state.selectedDate);
+  if (entries.length === 0) {
+    container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:6px 0">No roster entries saved for this date yet.</div>`;
+    return;
+  }
+  container.innerHTML = entries.map(e => {
+    const info = getShiftInfo(e.shift);
+    const cls = info.kind === "off" ? "off" : (info.kind === "leave" ? "leave" : "");
+    const shiftText = info.kind === "work"
+      ? `${info.code} — ${info.label} (${info.hours} hrs)`
+      : (info.kind === "off" && e.offSlot
+        ? `Off Day (Slot: ${getShiftInfo(e.offSlot).label})`
+        : info.label);
+    const auditHtml = e.edited
+      ? `<div class="entry-card-audit">Edited by ${escapeHtml(e.editedBy || "Unknown")}${e.editedAt ? " • " + escapeHtml(new Date(e.editedAt).toLocaleString()) : ""}</div>`
+      : "";
+    const confirmHtml = state.confirmDeleteId === e.id
+      ? `<div class="confirm-bar">
+           <span>Delete this entry?</span>
+           <button type="button" class="btn btn-danger btn-sm" data-confirm-del="${escapeHtml(e.id)}">Yes</button>
+           <button type="button" class="btn btn-sm" data-cancel-del="${escapeHtml(e.id)}">No</button>
+         </div>`
+      : "";
+    return `
+      <div class="entry-card ${cls} ${e.edited ? "edited" : ""}">
+        <div class="entry-card-top">
+          <div>
+            <div class="entry-card-name">${escapeHtml(e.name)}</div>
+            <div class="entry-card-shift">${escapeHtml(shiftText)}</div>
+            ${e.notes ? `<div class="entry-card-notes">Note: ${escapeHtml(e.notes)}</div>` : ""}
+            ${auditHtml}
+          </div>
+          <div class="entry-card-btns">
+            <button type="button" class="btn btn-sm" data-edit-id="${escapeHtml(e.id)}">Edit</button>
+            <button type="button" class="btn btn-sm" style="color:#dc2626;border-color:#fecaca" data-del-id="${escapeHtml(e.id)}">Delete</button>
+          </div>
+        </div>
+        ${confirmHtml}
+      </div>
+    `;
+  }).join("");
+}
+
+function openDayModal(dateKey) {
+  state.selectedDate = dateKey;
+  state.confirmDeleteId = null;
+  const parts = dateKey.split("-");
+  const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  document.getElementById("dayModalTitle").textContent = dateKey;
+  document.getElementById("dayModalSub").textContent = dt.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+  const poyaName = getPoyaName(dateKey);
+  const poyaBanner = document.getElementById("dayPoyaBanner");
+  if (poyaName) {
+    poyaBanner.textContent = poyaName;
+    poyaBanner.classList.remove("hidden");
+  } else {
+    poyaBanner.classList.add("hidden");
+  }
+
+  populateOffSlotOptions("");
+  resetEntryForm();
+  renderDayEntries();
+  document.getElementById("dayModalBackdrop").classList.remove("hidden");
+}
+
+function addEmployee(rawName, msgElId) {
+  const name = String(rawName || "").trim();
+  const msgEl = msgElId ? document.getElementById(msgElId) : null;
+  if (!name) {
+    if (msgEl) { msgEl.textContent = "Please enter an employee name."; msgEl.classList.remove("hidden"); }
+    return false;
+  }
+  const all = getAllEmployees();
+  if (all.some(e => e.toLowerCase() === name.toLowerCase())) {
+    if (msgEl) { msgEl.textContent = "That employee already exists."; msgEl.classList.remove("hidden"); }
+    return false;
+  }
+  state.customEmployees.push(name);
+  saveLocalEmployees();
+  pushEmployeesToFirebase();
+  if (msgEl) msgEl.classList.add("hidden");
+  renderMonthlyHours();
+  renderEmployeeManager();
+  if (state.selectedDate) refreshDayDropdowns();
+  showToast(`Added ${name}`);
+  return true;
+}
+
+function removeCustomEmployee(name) {
+  if (isDefaultEmployee(name)) return;
+  state.customEmployees = state.customEmployees.filter(e => e.toLowerCase() !== name.toLowerCase());
+  saveLocalEmployees();
+  pushEmployeesToFirebase();
+  renderMonthlyHours();
+  renderEmployeeManager();
+  if (state.selectedDate) refreshDayDropdowns();
+  showToast(`Removed ${name}`);
+}
+
+function renderEmployeeManager() {
+  const list = document.getElementById("empManagerList");
+  const all = getAllEmployees();
+  list.innerHTML = all.map(name => {
+    const protectedEmp = isDefaultEmployee(name);
+    return `
+      <div class="emp-row">
+        <div class="emp-row-name">${escapeHtml(name)}</div>
+        ${protectedEmp
+          ? `<span class="emp-tag">Default</span>`
+          : `<button type="button" class="btn btn-sm" style="color:#dc2626;border-color:#fecaca" data-rem-emp="${escapeHtml(name)}">Remove</button>`}
+      </div>
+    `;
+  }).join("");
+}
+
+function buildReportData(tabKey, includeCodes) {
+  const daysInMonth = getDaysInMonth(state.viewYear, state.viewMonth);
+  let startDay = 1;
+  let endDay = daysInMonth;
+  let title = "";
+  const isMain = tabKey === "mainFull";
+
+  if (tabKey === "first15") {
+    startDay = 1;
+    endDay = Math.min(15, daysInMonth);
+    title = `15th-Day Report (1–${endDay}) - ${MONTH_NAMES[state.viewMonth]} ${state.viewYear}`;
+  } else if (tabKey === "secondHalf") {
+    startDay = 16;
+    endDay = daysInMonth;
+    title = `Detailed Report (16–${endDay}) - ${MONTH_NAMES[state.viewMonth]} ${state.viewYear}`;
+  } else {
+    startDay = 1;
+    endDay = daysInMonth;
+    title = `Main Report (Full Month) - ${MONTH_NAMES[state.viewMonth]} ${state.viewYear}`;
+  }
+
+  const headers = includeCodes
+    ? ["Date", "Shift Code", "Time Slot", "Employee / Status", "Notes", "Edited"]
+    : ["Date", "Time Slot", "Employee / Status", "Notes", "Edited"];
+
+  const groups = [];
+  for (let d = startDay; d <= endDay; d++) {
+    const dateKey = formatDateKey(state.viewYear, state.viewMonth, d);
+    const entries = getEntriesForDate(dateKey);
+    if (entries.length === 0) continue;
+
+    const rows = [];
+    for (const entry of entries) {
+      const info = getShiftInfo(entry.shift);
+      const notesStr = String(entry.notes || "").trim();
+      const notesHasOff = /\boff\s*day\b/i.test(notesStr);
+      const editedText = entry.edited ? (entry.editedBy ? `Yes (${entry.editedBy})` : "Yes") : "";
+
+      if (isMain) {
+        if (info.kind === "leave") continue;
+        if (info.kind === "off") {
+          const slotInfo = entry.offSlot ? getShiftInfo(entry.offSlot) : null;
+          rows.push({
+            shiftCode: slotInfo ? slotInfo.code : "",
+            timeSlot: slotInfo ? slotInfo.label : "Off Day",
+            empStatus: "Not Working",
+            notes: notesStr,
+            edited: editedText,
+            rowType: "off"
+          });
+          continue;
+        }
+        rows.push({
+          shiftCode: info.code,
+          timeSlot: info.label,
+          empStatus: entry.name,
+          notes: notesStr,
+          edited: editedText,
+          rowType: notesHasOff ? "off" : "work"
+        });
+      } else {
+        if (info.kind === "leave") {
+          rows.push({
+            shiftCode: "",
+            timeSlot: "Leave",
+            empStatus: `(${entry.name} Leave)`,
+            notes: notesStr,
+            edited: editedText,
+            rowType: "leave"
+          });
+        } else if (info.kind === "off") {
+          const slotInfo = entry.offSlot ? getShiftInfo(entry.offSlot) : null;
+          rows.push({
+            shiftCode: slotInfo ? slotInfo.code : "",
+            timeSlot: slotInfo ? slotInfo.label : "Off Day",
+            empStatus: `(${entry.name} Off Day)`,
+            notes: notesStr,
+            edited: editedText,
+            rowType: "off"
+          });
+        } else {
+          rows.push({
+            shiftCode: info.code,
+            timeSlot: info.label,
+            empStatus: entry.name,
+            notes: notesStr,
+            edited: editedText,
+            rowType: notesHasOff ? "off" : "work"
+          });
+        }
+      }
+    }
+
+    if (rows.length > 0) {
+      groups.push({ dateKey, rows });
+    }
+  }
+
+  return { title, headers, includeCodes, groups, startDay, endDay, isMain };
+}
+
+function renderReportPreview() {
+  const includeCodes = document.getElementById("includeCodesCheck").checked;
+  const data = buildReportData(state.reportTab, includeCodes);
+  document.getElementById("reportModalSub").textContent = data.title;
+  document.getElementById("mainReportNote").classList.toggle("hidden", !data.isMain);
+  const container = document.getElementById("reportPreviewContainer");
+
+  if (data.groups.length === 0) {
+    container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No roster entries found for this report range.</div>`;
+    return;
+  }
+
+  const colCount = data.headers.length;
+  let html = `<table class="report-table"><thead><tr>`;
+  for (const h of data.headers) {
+    html += `<th>${escapeHtml(h)}</th>`;
+  }
+  html += `</tr></thead><tbody>`;
+
+  data.groups.forEach((group, gIdx) => {
+    const span = group.rows.length;
+    group.rows.forEach((r, rIdx) => {
+      const trCls = r.rowType === "leave" ? "row-leave" : (r.rowType === "off" ? "row-off" : "");
+      html += `<tr class="${trCls}">`;
+      if (rIdx === 0) {
+        html += `<td class="date-merged" rowspan="${span}">${escapeHtml(group.dateKey)}</td>`;
+      }
+      if (data.includeCodes) {
+        html += `<td>${escapeHtml(r.shiftCode)}</td>`;
+      }
+      html += `<td>${escapeHtml(r.timeSlot)}</td>`;
+      html += `<td>${escapeHtml(r.empStatus)}</td>`;
+      html += `<td>${escapeHtml(r.notes)}</td>`;
+      html += `<td>${escapeHtml(r.edited)}</td>`;
+      html += `</tr>`;
+    });
+    if (gIdx < data.groups.length - 1) {
+      html += `<tr class="spacer-row"><td colspan="${colCount}"></td></tr>`;
+    }
+  });
+
+  html += `</tbody></table>`;
+  container.innerHTML = html;
+}
+
+function exportReportPdf() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showToast("PDF library not loaded. Check internet connection.");
+    return;
+  }
+  const includeCodes = document.getElementById("includeCodesCheck").checked;
+  const data = buildReportData(state.reportTab, includeCodes);
+  if (data.groups.length === 0) {
+    showToast("No entries to export.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  doc.setFontSize(14);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(15, 23, 42);
+  doc.text(data.title, 14, 16);
+
+  const colCount = data.headers.length;
+  const body = [];
+
+  data.groups.forEach((group, gIdx) => {
+    const span = group.rows.length;
+    group.rows.forEach((r, rIdx) => {
+      const rowArr = [];
+      if (rIdx === 0) {
+        rowArr.push({
+          content: group.dateKey,
+          rowSpan: span,
+          styles: {
+            halign: "center",
+            valign: "middle",
+            fontStyle: "bold",
+            fillColor: [248, 250, 252],
+            textColor: [15, 23, 42]
+          }
+        });
+      }
+
+      const isLeave = r.rowType === "leave";
+      const isOff = r.rowType === "off";
+      const baseStyle = isLeave
+        ? { textColor: [220, 38, 38], fillColor: [254, 242, 242], fontStyle: "bold" }
+        : (isOff
+          ? { textColor: [180, 83, 9], fillColor: [255, 251, 235], fontStyle: "bold" }
+          : { textColor: [15, 23, 42], fillColor: [255, 255, 255], fontStyle: "normal" });
+
+      if (data.includeCodes) {
+        rowArr.push({ content: r.shiftCode, styles: baseStyle });
+      }
+      rowArr.push({ content: r.timeSlot, styles: baseStyle });
+      rowArr.push({ content: r.empStatus, styles: baseStyle });
+      rowArr.push({ content: r.notes, styles: baseStyle });
+      rowArr.push({ content: r.edited, styles: baseStyle });
+      body.push(rowArr);
+    });
+
+    if (gIdx < data.groups.length - 1) {
+      body.push([{
+        content: "",
+        colSpan: colCount,
+        styles: {
+          fillColor: [255, 255, 255],
+          lineWidth: 0,
+          cellPadding: 1.5,
+          minCellHeight: 4
+        }
+      }]);
+    }
+  });
+
+  const colStyles = data.includeCodes
+    ? {
+        0: { cellWidth: 26 },
+        1: { cellWidth: 22 },
+        2: { cellWidth: 36 },
+        3: { cellWidth: 48 },
+        4: { cellWidth: 28 },
+        5: { cellWidth: 22 }
+      }
+    : {
+        0: { cellWidth: 28 },
+        1: { cellWidth: 40 },
+        2: { cellWidth: 56 },
+        3: { cellWidth: 34 },
+        4: { cellWidth: 24 }
+      };
+
+  doc.autoTable({
+    startY: 22,
+    head: [data.headers],
+    body,
+    theme: "grid",
+    margin: { left: 14, right: 14 },
+    styles: {
+      fontSize: 9,
+      cellPadding: 2.6,
+      lineWidth: 0.2,
+      lineColor: [148, 163, 184],
+      valign: "middle"
     },
-    2027: {
-      "2027-01-22": "Duruthu Full Moon Poya Day",
-      "2027-02-20": "Navam Full Moon Poya Day",
-      "2027-03-22": "Medin Full Moon Poya Day",
-      "2027-04-20": "Bak Full Moon Poya Day",
-      "2027-05-19": "Vesak Full Moon Poya Day",
-      "2027-06-18": "Poson Full Moon Poya Day",
-      "2027-07-18": "Esala Full Moon Poya Day",
-      "2027-08-16": "Nikini Full Moon Poya Day",
-      "2027-09-15": "Binara Full Moon Poya Day",
-      "2027-10-15": "Vap Full Moon Poya Day",
-      "2027-11-13": "Ill Full Moon Poya Day",
-      "2027-12-13": "Unduvap Full Moon Poya Day"
-    }
-  };
+    headStyles: {
+      fillColor: [37, 99, 235],
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      lineWidth: 0.2,
+      lineColor: [29, 78, 216]
+    },
+    columnStyles: colStyles
+  });
 
-  const LS_KEYS = {
-    entries: "rp_entries_v2",
-    customEmps: "rp_custom_emps_v2",
-    dbUrl: "rp_db_url_v2",
-    dbToken: "rp_db_token_v2",
-    dbDisabled: "rp_db_disabled_v2",
-    auth: "rp_auth_session_v1",
-    poyaCache: "rp_poya_cache_v1"
-  };
+  const fileSafe = data.title.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+  doc.save(`${fileSafe}.pdf`);
+  showToast("PDF exported");
+}
 
-  const MONTHS = [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
-  ];
-
-  const today = new Date();
-  let viewYear = today.getFullYear();
-  let viewMonth = today.getMonth();
-  let selectedDate = null;
-  let activeReport = "first15";
-  let entries = {};
-  let customEmployees = [];
-  let poyaByYear = {};
-  let authSession = null;
-  let refreshTimer = null;
-  let dbConnected = false;
-  let dbUrl = FIREBASE_CONFIG.databaseURL;
-  let manualToken = "";
-  let toastTimer = null;
-
-  function lsGet(key, fallback){
-    try{
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    }catch(_){
-      return fallback;
-    }
+function exportReportExcel() {
+  if (!window.XLSX) {
+    showToast("Excel library not loaded. Check internet connection.");
+    return;
   }
-  function lsSet(key, val){
-    try{
-      localStorage.setItem(key, JSON.stringify(val));
-    }catch(_){}
-  }
-  function lsDel(key){
-    try{
-      localStorage.removeItem(key);
-    }catch(_){}
+  const includeCodes = document.getElementById("includeCodesCheck").checked;
+  const data = buildReportData(state.reportTab, includeCodes);
+  if (data.groups.length === 0) {
+    showToast("No entries to export.");
+    return;
   }
 
-  function showToast(msg, kind){
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.className = "toast show" + (kind ? " " + kind : "");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.className = "toast"; }, 2800);
-  }
+  const colCount = data.headers.length;
+  const aoa = [];
+  const merges = [];
+  const colWidths = data.headers.map(h => h.length);
 
-  function pad(n){ return String(n).padStart(2, "0"); }
-  function fmtDate(y, m, d){ return y + "-" + pad(m + 1) + "-" + pad(d); }
-  function escapeHtml(s){
-    return String(s == null ? "" : s)
-      .replace(/&/g,"&amp;")
-      .replace(/</g,"&lt;")
-      .replace(/>/g,"&gt;")
-      .replace(/"/g,"&quot;");
-  }
+  aoa.push([data.title, ...Array(colCount - 1).fill("")]);
+  merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } });
 
-  function normalizeCode(code){
-    if(!code) return "QADWB01";
-    const info = SHIFT_MAP[code];
-    return info ? info.code : code;
-  }
+  aoa.push([]);
+  aoa.push([...data.headers]);
 
-  function shiftTime(code){
-    const info = SHIFT_MAP[code];
-    return info ? info.time : "";
-  }
-
-  function allEmployees(){
-    const set = new Set(DEFAULT_EMPLOYEES);
-    customEmployees.forEach(n => { if(n && n.trim()) set.add(n.trim()); });
-    return Array.from(set);
-  }
-
-  function userDisplayName(){
-    if(!authSession || !authSession.email) return "";
-    if(authSession.displayName) return authSession.displayName;
-    const prefix = authSession.email.split("@")[0];
-    return prefix.replace(/[._-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  }
-
-  function setAuthError(msg){
-    const err = document.getElementById("authError");
-    const ok = document.getElementById("authOk");
-    ok.classList.add("hidden");
-    if(!msg){ err.classList.add("hidden"); err.textContent = ""; return; }
-    err.textContent = msg;
-    err.classList.remove("hidden");
-  }
-
-  function setAuthOk(msg){
-    const err = document.getElementById("authError");
-    const ok = document.getElementById("authOk");
-    err.classList.add("hidden");
-    if(!msg){ ok.classList.add("hidden"); ok.textContent = ""; return; }
-    ok.textContent = msg;
-    ok.classList.remove("hidden");
-  }
-
-  function mapAuthError(code){
-    const map = {
-      INVALID_LOGIN_CREDENTIALS: "Incorrect email or password.",
-      EMAIL_NOT_FOUND: "No account found for that email.",
-      INVALID_PASSWORD: "Incorrect password.",
-      INVALID_EMAIL: "Please enter a valid email address.",
-      USER_DISABLED: "This account has been disabled.",
-      TOO_MANY_ATTEMPTS_TRY_LATER: "Too many failed attempts. Try again later.",
-      OPERATION_NOT_ALLOWED: "Email/Password sign-in is not enabled in Firebase Console."
-    };
-    return map[code] || ("Sign-in failed (" + (code || "network error") + ").");
-  }
-
-  function saveAuthSession(data){
-    const expiresInMs = Math.max(60, Number(data.expiresIn || data.expires_in || 3600)) * 1000;
-    authSession = {
-      idToken: data.idToken || data.id_token,
-      refreshToken: data.refreshToken || data.refresh_token,
-      email: data.email || (authSession ? authSession.email : ""),
-      displayName: data.displayName || (authSession ? authSession.displayName : ""),
-      localId: data.localId || data.user_id || (authSession ? authSession.localId : ""),
-      expiresAt: Date.now() + expiresInMs - 60000
-    };
-    lsSet(LS_KEYS.auth, authSession);
-    scheduleTokenRefresh();
-  }
-
-  function scheduleTokenRefresh(){
-    clearTimeout(refreshTimer);
-    if(!authSession || !authSession.refreshToken) return;
-    const delay = Math.max(10000, authSession.expiresAt - Date.now());
-    refreshTimer = setTimeout(() => { refreshIdToken(false); }, delay);
-  }
-
-  async function refreshIdToken(silent){
-    if(!authSession || !authSession.refreshToken) return false;
-    try{
-      const res = await fetch("https://securetoken.googleapis.com/v1/token?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(authSession.refreshToken)
+  const rowMeta = {};
+  data.groups.forEach((group, gIdx) => {
+    const startR = aoa.length;
+    const span = group.rows.length;
+    group.rows.forEach((r, rIdx) => {
+      const vals = [rIdx === 0 ? group.dateKey : ""];
+      if (data.includeCodes) vals.push(r.shiftCode);
+      vals.push(r.timeSlot, r.empStatus, r.notes, r.edited);
+      vals.forEach((v, cIdx) => {
+        const len = String(v || "").length;
+        if (len > colWidths[cIdx]) colWidths[cIdx] = len;
       });
-      const data = await res.json();
-      if(!res.ok) throw new Error(data.error && data.error.message ? data.error.message : "REFRESH_FAILED");
-      saveAuthSession(data);
-      return true;
-    }catch(_){
-      if(!silent) signOut("Session expired. Please sign in again.");
-      return false;
+      rowMeta[aoa.length] = { rowType: r.rowType };
+      aoa.push(vals);
+    });
+    if (span > 1) {
+      merges.push({ s: { r: startR, c: 0 }, e: { r: startR + span - 1, c: 0 } });
+    }
+    if (gIdx < data.groups.length - 1) {
+      rowMeta[aoa.length] = { spacer: true };
+      aoa.push(Array(colCount).fill(""));
+    }
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws["!merges"] = merges;
+  ws["!cols"] = colWidths.map((w, idx) => ({ wch: Math.max(idx === 0 ? 13 : 10, Math.min(w + 4, 42)) }));
+
+  const thinBorder = {
+    top: { style: "thin", color: { rgb: "94A3B8" } },
+    bottom: { style: "thin", color: { rgb: "94A3B8" } },
+    left: { style: "thin", color: { rgb: "94A3B8" } },
+    right: { style: "thin", color: { rgb: "94A3B8" } }
+  };
+
+  for (let c = 0; c < colCount; c++) {
+    const titleRef = XLSX.utils.encode_cell({ r: 0, c });
+    if (ws[titleRef]) {
+      ws[titleRef].s = {
+        font: { bold: true, sz: 14, color: { rgb: "0F172A" } },
+        alignment: { horizontal: "left", vertical: "center" }
+      };
+    }
+    const headRef = XLSX.utils.encode_cell({ r: 2, c });
+    if (ws[headRef]) {
+      ws[headRef].s = {
+        font: { bold: true, sz: 11, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "2563EB" } },
+        border: thinBorder,
+        alignment: { horizontal: c === 0 ? "center" : "left", vertical: "center" }
+      };
     }
   }
 
-  async function ensureFreshToken(){
-    if(!authSession) return null;
-    if(Date.now() >= authSession.expiresAt){
-      const ok = await refreshIdToken(true);
-      if(!ok) return null;
+  for (let r = 3; r < aoa.length; r++) {
+    const meta = rowMeta[r];
+    if (!meta || meta.spacer) continue;
+    for (let c = 0; c < colCount; c++) {
+      const ref = XLSX.utils.encode_cell({ r, c });
+      if (!ws[ref]) ws[ref] = { t: "s", v: "" };
+      if (c === 0) {
+        ws[ref].s = {
+          font: { bold: true, color: { rgb: "0F172A" } },
+          fill: { fgColor: { rgb: "F8FAFC" } },
+          border: thinBorder,
+          alignment: { horizontal: "center", vertical: "center" }
+        };
+      } else if (meta.rowType === "leave") {
+        ws[ref].s = {
+          font: { bold: true, color: { rgb: "DC2626" } },
+          fill: { fgColor: { rgb: "FEF2F2" } },
+          border: thinBorder,
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+      } else if (meta.rowType === "off") {
+        ws[ref].s = {
+          font: { bold: true, color: { rgb: "B45309" } },
+          fill: { fgColor: { rgb: "FFFBEB" } },
+          border: thinBorder,
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+      } else {
+        ws[ref].s = {
+          font: { color: { rgb: "0F172A" } },
+          fill: { fgColor: { rgb: "FFFFFF" } },
+          border: thinBorder,
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+      }
     }
-    return authSession.idToken;
   }
 
-  async function signIn(email, password){
-    const btn = document.getElementById("authSubmitBtn");
-    setAuthError("");
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Roster Report");
+  const fileSafe = data.title.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "");
+  XLSX.writeFile(wb, `${fileSafe}.xlsx`);
+  showToast("Excel exported");
+}
+
+function bindEvents() {
+  document.getElementById("togglePwBtn").addEventListener("click", () => {
+    const inp = document.getElementById("authPassword");
+    const btn = document.getElementById("togglePwBtn");
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.textContent = "Hide";
+    } else {
+      inp.type = "password";
+      btn.textContent = "Show";
+    }
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    clearAuthMsg();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const btn = document.getElementById("loginBtn");
     btn.disabled = true;
     btn.textContent = "Signing in...";
-    try{
-      const res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), password: password, returnSecureToken: true })
-      });
-      const data = await res.json();
-      if(!res.ok){
-        const code = data && data.error && data.error.message ? data.error.message : "ERROR";
-        setAuthError(mapAuthError(code));
-        return;
-      }
-      saveAuthSession(data);
-      document.getElementById("authPassword").value = "";
-      enterApp();
-    }catch(_){
-      setAuthError("Network error. Check your internet connection and try again.");
-    }finally{
+    try {
+      const session = await firebaseSignIn(email, password);
+      saveAuthSession(session);
+      showAppShell();
+      renderCalendar();
+      renderMonthlyHours();
+      loadPoyaDaysForYear(state.viewYear);
+      syncFromFirebase();
+    } catch (err) {
+      showAuthMsg(err.message, false);
+    } finally {
       btn.disabled = false;
       btn.textContent = "Sign In";
     }
-  }
+  });
 
-  async function sendPasswordReset(email){
-    if(!email || !email.trim()){
-      setAuthError("Enter your email address first, then tap Forgot password?");
+  document.getElementById("forgotPwBtn").addEventListener("click", async () => {
+    clearAuthMsg();
+    const email = document.getElementById("authEmail").value.trim();
+    if (!email) {
+      showAuthMsg("Enter your email address first, then click Forgot password.", false);
       return;
     }
-    setAuthError("");
-    const btn = document.getElementById("authResetBtn");
-    btn.disabled = true;
-    try{
-      const res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=" + encodeURIComponent(FIREBASE_CONFIG.apiKey), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestType: "PASSWORD_RESET", email: email.trim() })
-      });
-      const data = await res.json();
-      if(!res.ok){
-        const code = data && data.error && data.error.message ? data.error.message : "ERROR";
-        setAuthError(mapAuthError(code));
-        return;
-      }
-      setAuthOk("Password reset link sent to " + email.trim() + ".");
-    }catch(_){
-      setAuthError("Could not send reset email. Check your internet connection.");
-    }finally{
-      btn.disabled = false;
+    try {
+      await firebaseSendPasswordReset(email);
+      showAuthMsg("Password reset email sent. Check your inbox.", true);
+    } catch (err) {
+      showAuthMsg(err.message, false);
     }
-  }
+  });
 
-  function signOut(reason){
-    clearTimeout(refreshTimer);
-    authSession = null;
-    lsDel(LS_KEYS.auth);
-    document.getElementById("appRoot").classList.add("hidden");
-    document.getElementById("authScreen").classList.remove("hidden");
-    document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden"));
-    setDbStatus("idle", "DB: idle");
-    if(reason) setAuthError(reason);
-    else setAuthError("");
-  }
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    saveAuthSession(null);
+    document.getElementById("authPassword").value = "";
+    showLoginGate();
+  });
 
-  function enterApp(){
-    document.getElementById("authScreen").classList.add("hidden");
-    document.getElementById("appRoot").classList.remove("hidden");
-    const pill = document.getElementById("userPill");
-    pill.textContent = authSession.email;
-    pill.title = authSession.email;
+  document.getElementById("prevMonthBtn").addEventListener("click", () => {
+    state.viewMonth -= 1;
+    if (state.viewMonth < 0) {
+      state.viewMonth = 11;
+      state.viewYear = Math.max(2026, state.viewYear - 1);
+    }
     renderCalendar();
-    syncPoyaYear(viewYear);
-    if(!lsGet(LS_KEYS.dbDisabled, false) && dbUrl){
-      syncFromFirebase(true);
+    renderMonthlyHours();
+    loadPoyaDaysForYear(state.viewYear);
+  });
+
+  document.getElementById("nextMonthBtn").addEventListener("click", () => {
+    state.viewMonth += 1;
+    if (state.viewMonth > 11) {
+      state.viewMonth = 0;
+      state.viewYear = Math.min(2028, state.viewYear + 1);
     }
-  }
-
-  function setDbStatus(kind, text){
-    const el = document.getElementById("dbStatus");
-    el.className = "pill" + (kind === "ok" ? " ok" : kind === "err" ? " err" : kind === "warn" ? " warn" : "");
-    el.textContent = text;
-  }
-
-  async function buildDbEndpoint(path){
-    const clean = dbUrl.replace(/\/+$/,"");
-    const url = clean + path + ".json";
-    if(manualToken) return url + "?auth=" + encodeURIComponent(manualToken);
-    const idToken = await ensureFreshToken();
-    return idToken ? (url + "?auth=" + encodeURIComponent(idToken)) : url;
-  }
-
-  async function syncFromFirebase(quiet){
-    if(!dbUrl){ setDbStatus("idle","DB: local"); return; }
-    setDbStatus("warn","DB: syncing");
-    try{
-      const [eUrl, empUrl] = await Promise.all([
-        buildDbEndpoint("/rosterEntries"),
-        buildDbEndpoint("/customEmployees")
-      ]);
-      const [eRes, empRes] = await Promise.all([fetch(eUrl), fetch(empUrl)]);
-      if(eRes.status === 401 || eRes.status === 403){
-        setDbStatus("err","DB: auth denied");
-        if(!quiet) showToast("Database permission denied. Sign in again or check Rules.", "err");
-        return;
-      }
-      if(!eRes.ok) throw new Error("HTTP " + eRes.status);
-      const eData = await eRes.json();
-      const empData = empRes.ok ? await empRes.json() : null;
-      entries = (eData && typeof eData === "object") ? eData : {};
-      customEmployees = Array.isArray(empData)
-        ? empData.filter(Boolean)
-        : (empData && typeof empData === "object" ? Object.values(empData).filter(Boolean) : []);
-      lsSet(LS_KEYS.entries, entries);
-      lsSet(LS_KEYS.customEmps, customEmployees);
-      dbConnected = true;
-      setDbStatus("ok","DB: synced");
-      renderCalendar();
-      if(!quiet) showToast("Synced with Firebase.", "ok");
-    }catch(_){
-      dbConnected = false;
-      setDbStatus("err","DB: offline");
-      if(!quiet) showToast("Could not reach Firebase. Using local copy.", "err");
-    }
-  }
-
-  async function pushEntryToFirebase(dateKey, entryId, entryObj){
-    if(!dbUrl || lsGet(LS_KEYS.dbDisabled, false)) return;
-    try{
-      const url = await buildDbEndpoint("/rosterEntries/" + dateKey + "/" + entryId);
-      const res = await fetch(url, {
-        method: entryObj ? "PUT" : "DELETE",
-        headers: entryObj ? { "Content-Type": "application/json" } : undefined,
-        body: entryObj ? JSON.stringify(entryObj) : undefined
-      });
-      if(res.ok){
-        dbConnected = true;
-        setDbStatus("ok","DB: synced");
-      }else{
-        setDbStatus("err","DB: sync error");
-      }
-    }catch(_){
-      setDbStatus("err","DB: offline");
-    }
-  }
-
-  async function pushEmployeesToFirebase(){
-    if(!dbUrl || lsGet(LS_KEYS.dbDisabled, false)) return;
-    try{
-      const url = await buildDbEndpoint("/customEmployees");
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(customEmployees)
-      });
-      if(res.ok) setDbStatus("ok","DB: synced");
-    }catch(_){
-      setDbStatus("err","DB: offline");
-    }
-  }
-
-  async function pushAllToFirebase(){
-    if(!dbUrl){ showToast("Enter a Firebase RTDB URL first.", "err"); return; }
-    setDbStatus("warn","DB: pushing");
-    try{
-      const [eUrl, empUrl] = await Promise.all([
-        buildDbEndpoint("/rosterEntries"),
-        buildDbEndpoint("/customEmployees")
-      ]);
-      const [r1, r2] = await Promise.all([
-        fetch(eUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entries) }),
-        fetch(empUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(customEmployees) })
-      ]);
-      if(!r1.ok || !r2.ok) throw new Error("HTTP " + r1.status);
-      dbConnected = true;
-      setDbStatus("ok","DB: synced");
-      showToast("All local data pushed to Firebase.", "ok");
-    }catch(_){
-      setDbStatus("err","DB: error");
-      showToast("Push failed. Check URL, rules, and sign-in.", "err");
-    }
-  }
-
-  function setPoyaStatus(kind, text){
-    const el = document.getElementById("poyaStatus");
-    el.className = "pill" + (kind === "ok" ? " ok" : kind === "warn" ? " warn" : "");
-    el.textContent = text;
-  }
-
-  async function syncPoyaYear(year){
-    if(poyaByYear[year] && poyaByYear[year]._synced) return;
-    const cached = lsGet(LS_KEYS.poyaCache, {});
-    if(cached[year]){
-      poyaByYear[year] = cached[year];
-      setPoyaStatus("ok","Poya: live (" + year + ")");
-      renderCalendar();
-      return;
-    }
-    try{
-      const r1 = await fetch("https://nivadu.sandaru.one/v1/" + year);
-      if(r1.ok){
-        const list = await r1.json();
-        const map = { _synced: true };
-        (Array.isArray(list) ? list : []).forEach(item => {
-          if(item && item.poya && item.date) map[item.date] = item.name || "Full Moon Poya Day";
-        });
-        if(Object.keys(map).length > 1){
-          poyaByYear[year] = map;
-          cached[year] = map;
-          lsSet(LS_KEYS.poyaCache, cached);
-          setPoyaStatus("ok","Poya: live (" + year + ")");
-          renderCalendar();
-          return;
-        }
-      }
-    }catch(_){}
-    try{
-      const r2 = await fetch("https://induwara.lk/api/v1/holidays?year=" + year + "&type=public");
-      if(r2.ok){
-        const json = await r2.json();
-        const arr = Array.isArray(json) ? json : (json.holidays || json.data || []);
-        const map = { _synced: true };
-        arr.forEach(item => {
-          const name = item && (item.name || item.title) || "";
-          const date = item && (item.date || item.start);
-          if(date && /poya/i.test(name) && !/day following/i.test(name)){
-            map[date.slice(0,10)] = name;
-          }
-        });
-        if(Object.keys(map).length > 1){
-          poyaByYear[year] = map;
-          cached[year] = map;
-          lsSet(LS_KEYS.poyaCache, cached);
-          setPoyaStatus("ok","Poya: live (" + year + ")");
-          renderCalendar();
-          return;
-        }
-      }
-    }catch(_){}
-    if(CBSL_POYA[year]){
-      poyaByYear[year] = Object.assign({ _synced: true }, CBSL_POYA[year]);
-      setPoyaStatus("warn","Poya: CBSL offline");
-      renderCalendar();
-    }else{
-      setPoyaStatus("warn","Poya: unavailable");
-    }
-  }
-
-  function getPoyaName(dateKey){
-    const y = Number(dateKey.slice(0,4));
-    const map = poyaByYear[y] || CBSL_POYA[y];
-    return map && map[dateKey] ? map[dateKey] : "";
-  }
-
-  function getDayEntries(dateKey){
-    const bucket = entries[dateKey];
-    if(!bucket || typeof bucket !== "object") return [];
-    return Object.keys(bucket)
-      .map(id => Object.assign({ id }, bucket[id]))
-      .sort((a,b) => (a.shift || "").localeCompare(b.shift || ""));
-  }
-
-  function initSelectors(){
-    const mSel = document.getElementById("monthSelect");
-    const ySel = document.getElementById("yearSelect");
-    mSel.innerHTML = MONTHS.map((m,i) => `<option value="${i}">${m}</option>`).join("");
-    ySel.innerHTML = [2026,2027,2028].map(y => `<option value="${y}">${y}</option>`).join("");
-
-    const oSel = document.getElementById("offSlotSelect");
-    oSel.innerHTML = `<option value="">Not specified</option>` +
-      SHIFTS.filter(s => s.type === "work").map(s => `<option value="${s.code}">${escapeHtml(s.label)}</option>`).join("");
-  }
-
-  function refreshDayDropdowns(editingId, keepEmp, keepShift){
-    const list = allEmployees();
-    const dayList = selectedDate ? getDayEntries(selectedDate) : [];
-    const usedEmps = new Set();
-    const usedShifts = new Set();
-
-    dayList.forEach(item => {
-      if(editingId && item.id === editingId) return;
-      if(item.name) usedEmps.add(item.name.trim().toLowerCase());
-      const code = normalizeCode(item.shift);
-      if(code !== "off" && code !== "leave") usedShifts.add(code);
-    });
-
-    const availEmps = list.filter(n => !usedEmps.has(n.trim().toLowerCase()));
-    const empSel = document.getElementById("empSelect");
-    empSel.innerHTML = availEmps.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("") +
-      `<option value="__NEW__">+ Add New Employee</option>`;
-    if(keepEmp && availEmps.includes(keepEmp)){
-      empSel.value = keepEmp;
-    }else if(availEmps.length){
-      empSel.value = availEmps[0];
-    }else{
-      empSel.value = "__NEW__";
-    }
-
-    document.getElementById("empDatalist").innerHTML = list.map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
-
-    const availShifts = SHIFTS.filter(s => s.type !== "work" || !usedShifts.has(s.code));
-    const shiftSel = document.getElementById("shiftSelect");
-    shiftSel.innerHTML = availShifts.map(s => `<option value="${s.code}">${escapeHtml(s.label)}</option>`).join("");
-    if(keepShift && availShifts.some(s => s.code === keepShift)){
-      shiftSel.value = keepShift;
-    }else if(availShifts.length){
-      shiftSel.value = availShifts[0].code;
-    }
-
-    document.getElementById("offSlotWrap").classList.toggle("hidden", shiftSel.value !== "off");
-    document.getElementById("inlineAddWrap").classList.toggle("hidden", empSel.value !== "__NEW__");
-  }
-
-  function renderCalendar(){
-    document.getElementById("monthTitle").textContent = MONTHS[viewMonth] + " " + viewYear;
-    document.getElementById("monthSelect").value = String(viewMonth);
-    document.getElementById("yearSelect").value = String(viewYear);
-
-    const grid = document.getElementById("calGrid");
-    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-    const todayKey = fmtDate(today.getFullYear(), today.getMonth(), today.getDate());
-    let html = "";
-
-    for(let i = 0; i < firstDay; i++){
-      html += `<div class="cell empty"></div>`;
-    }
-
-    for(let d = 1; d <= daysInMonth; d++){
-      const key = fmtDate(viewYear, viewMonth, d);
-      const poya = getPoyaName(key);
-      const list = getDayEntries(key);
-      const hasEdited = list.some(e => e.edited);
-      const cls = ["cell"];
-      if(key === todayKey) cls.push("today");
-      if(poya) cls.push("poya");
-      if(hasEdited) cls.push("edited");
-
-      let badges = "";
-      if(poya) badges += `<span class="tag poya">Poya</span>`;
-      if(hasEdited) badges += `<span class="tag edited">Edited</span>`;
-
-      let chips = "";
-      let dots = "";
-      const maxChips = 3;
-      list.slice(0, maxChips).forEach(e => {
-        const code = normalizeCode(e.shift);
-        const type = code === "off" ? "off" : code === "leave" ? "leave" : "work";
-        const chipCls = ["chip"];
-        if(type === "off") chipCls.push("off");
-        if(type === "leave") chipCls.push("leave");
-        if(e.edited) chipCls.push("is-edited");
-        const prefix = type === "off" ? "OFF: " : type === "leave" ? "LV: " : "";
-        chips += `<div class="${chipCls.join(" ")}" title="${escapeHtml(prefix + e.name)}">${escapeHtml(prefix + e.name)}</div>`;
-      });
-      if(list.length > maxChips){
-        chips += `<div class="more-chip">+${list.length - maxChips} more</div>`;
-      }
-      list.slice(0, 6).forEach(e => {
-        const code = normalizeCode(e.shift);
-        const dCls = ["mdot"];
-        if(e.edited) dCls.push("edited");
-        else if(code === "off") dCls.push("off");
-        else if(code === "leave") dCls.push("leave");
-        dots += `<span class="${dCls.join(" ")}"></span>`;
-      });
-
-      html += `<div class="${cls.join(" ")}" data-date="${key}">
-        <div class="cell-head">
-          <span class="day-num">${d}</span>
-          <div class="badges">${badges}</div>
-        </div>
-        ${poya ? `<div class="poya-label" title="${escapeHtml(poya)}">${escapeHtml(poya.replace(" Full Moon Poya Day"," Poya"))}</div>` : ""}
-        <div class="chips">${chips}</div>
-        ${dots ? `<div class="micro-dots">${dots}</div>` : ""}
-      </div>`;
-    }
-
-    grid.innerHTML = html;
-    grid.querySelectorAll(".cell[data-date]").forEach(c => {
-      c.addEventListener("click", () => openDayModal(c.dataset.date));
-    });
-  }
-
-  function resetEntryForm(){
-    document.getElementById("editingEntryId").value = "";
-    document.getElementById("formTitle").textContent = "Add Roster Entry";
-    document.getElementById("btnSaveEntry").textContent = "Save Entry";
-    document.getElementById("btnCancelEdit").classList.add("hidden");
-    document.getElementById("editedByWrap").classList.add("hidden");
-    document.getElementById("editedByInput").required = false;
-    document.getElementById("editedByInput").value = "";
-    document.getElementById("entryNotes").value = "";
-    document.getElementById("offSlotSelect").value = "";
-    refreshDayDropdowns("", "", "");
-  }
-
-  function openDayModal(dateKey){
-    selectedDate = dateKey;
-    const parts = dateKey.split("-").map(Number);
-    const title = MONTHS[parts[1] - 1] + " " + parts[2] + ", " + parts[0];
-    document.getElementById("dayModalTitle").textContent = title;
-
-    const poya = getPoyaName(dateKey);
-    const pBanner = document.getElementById("dayPoyaBanner");
-    if(poya){
-      pBanner.textContent = poya;
-      pBanner.classList.remove("hidden");
-    }else{
-      pBanner.classList.add("hidden");
-    }
-
-    resetEntryForm();
-    renderDayEntries();
-    document.getElementById("dayModal").classList.remove("hidden");
-  }
-
-  function renderDayEntries(){
-    const list = getDayEntries(selectedDate);
-    const container = document.getElementById("entryList");
-    const editBanner = document.getElementById("dayEditBanner");
-    const editedItems = list.filter(e => e.edited);
-
-    if(editedItems.length){
-      const latest = editedItems[editedItems.length - 1];
-      editBanner.textContent = "This date was edited by " + (latest.editedBy || "unknown") +
-        (latest.editedAt ? " on " + new Date(latest.editedAt).toLocaleString() : "") + ".";
-      editBanner.classList.remove("hidden");
-    }else{
-      editBanner.classList.add("hidden");
-    }
-
-    if(!list.length){
-      container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:4px 0;">No roster entries saved for this date yet.</div>`;
-      return;
-    }
-
-    container.innerHTML = list.map(e => {
-      const code = normalizeCode(e.shift);
-      const info = SHIFT_MAP[code] || { label: code, time: "", type: "work" };
-      const cls = ["entry-card"];
-      if(info.type === "off") cls.push("off");
-      if(info.type === "leave") cls.push("leave");
-      if(e.edited) cls.push("is-edited");
-
-      let meta = info.type === "off"
-        ? "Off Day" + (e.offSlot ? " (" + escapeHtml(normalizeCode(e.offSlot)) + " - " + escapeHtml(shiftTime(e.offSlot)) + ")" : "")
-        : info.type === "leave"
-          ? "Leave"
-          : escapeHtml(code + " (" + info.time + ")");
-      if(e.notes) meta += " &bull; " + escapeHtml(e.notes);
-
-      let audit = "";
-      if(e.edited){
-        const prevCode = e.previousShift ? normalizeCode(e.previousShift) : "";
-        audit = `<div class="entry-audit">Edited by ${escapeHtml(e.editedBy || "unknown")}${prevCode ? " (prev: " + escapeHtml(prevCode) + ")" : ""}</div>`;
-      }
-
-      return `<div class="${cls.join(" ")}" data-id="${escapeHtml(e.id)}">
-        <div class="entry-info">
-          <div class="entry-title">${escapeHtml(e.name)}</div>
-          <div class="entry-meta">${meta}</div>
-          ${audit}
-        </div>
-        <div class="entry-actions">
-          <button type="button" class="btn btn-sm btn-purple" data-act="edit" data-id="${escapeHtml(e.id)}">Edit</button>
-          <button type="button" class="btn btn-sm btn-danger" data-act="askdel" data-id="${escapeHtml(e.id)}">Delete</button>
-        </div>
-      </div>`;
-    }).join("");
-
-    container.querySelectorAll("[data-act='edit']").forEach(btn => {
-      btn.addEventListener("click", () => startEditEntry(btn.dataset.id));
-    });
-    container.querySelectorAll("[data-act='askdel']").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const card = btn.closest(".entry-card");
-        if(card.querySelector(".confirm-bar")) return;
-        const bar = document.createElement("div");
-        bar.className = "confirm-bar";
-        bar.innerHTML = `<span>Delete this entry?</span><div style="display:flex;gap:6px;"><button type="button" class="btn btn-sm btn-danger" data-confirm="yes">Yes</button><button type="button" class="btn btn-sm" data-confirm="no">No</button></div>`;
-        bar.querySelector("[data-confirm='no']").addEventListener("click", () => bar.remove());
-        bar.querySelector("[data-confirm='yes']").addEventListener("click", () => deleteEntry(btn.dataset.id));
-        card.appendChild(bar);
-      });
-    });
-  }
-
-  function startEditEntry(entryId){
-    const e = entries[selectedDate] && entries[selectedDate][entryId];
-    if(!e) return;
-    document.getElementById("editingEntryId").value = entryId;
-    document.getElementById("formTitle").textContent = "Edit Saved Entry";
-    document.getElementById("btnSaveEntry").textContent = "Save Changes";
-    document.getElementById("btnCancelEdit").classList.remove("hidden");
-    document.getElementById("editedByWrap").classList.remove("hidden");
-    document.getElementById("editedByInput").required = true;
-    document.getElementById("editedByInput").value = userDisplayName();
-    const code = normalizeCode(e.shift);
-    refreshDayDropdowns(entryId, e.name, code);
-    document.getElementById("offSlotSelect").value = e.offSlot ? normalizeCode(e.offSlot) : "";
-    document.getElementById("entryNotes").value = e.notes || "";
-  }
-
-  function deleteEntry(entryId){
-    if(!entries[selectedDate] || !entries[selectedDate][entryId]) return;
-    delete entries[selectedDate][entryId];
-    if(Object.keys(entries[selectedDate]).length === 0) delete entries[selectedDate];
-    lsSet(LS_KEYS.entries, entries);
-    pushEntryToFirebase(selectedDate, entryId, null);
-    const currentEditing = document.getElementById("editingEntryId").value;
-    if(currentEditing === entryId){
-      resetEntryForm();
-    }else{
-      refreshDayDropdowns(
-        currentEditing,
-        document.getElementById("empSelect").value,
-        document.getElementById("shiftSelect").value
-      );
-    }
-    renderDayEntries();
     renderCalendar();
-    showToast("Entry deleted.", "ok");
-  }
+    renderMonthlyHours();
+    loadPoyaDaysForYear(state.viewYear);
+  });
 
-  function saveEntryForm(ev){
-    ev.preventDefault();
-    if(!selectedDate) return;
-    const empSel = document.getElementById("empSelect").value;
-    if(empSel === "__NEW__"){
-      showToast("Add the new employee first.", "err");
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    const t = new Date();
+    state.viewYear = t.getFullYear() >= 2026 && t.getFullYear() <= 2028 ? t.getFullYear() : 2026;
+    state.viewMonth = t.getMonth();
+    renderCalendar();
+    renderMonthlyHours();
+    loadPoyaDaysForYear(state.viewYear);
+  });
+
+  document.getElementById("monthSelect").addEventListener("change", e => {
+    state.viewMonth = parseInt(e.target.value, 10);
+    renderCalendar();
+    renderMonthlyHours();
+  });
+
+  document.getElementById("yearSelect").addEventListener("change", e => {
+    state.viewYear = parseInt(e.target.value, 10);
+    renderCalendar();
+    renderMonthlyHours();
+    loadPoyaDaysForYear(state.viewYear);
+  });
+
+  document.getElementById("calGrid").addEventListener("click", e => {
+    const cell = e.target.closest(".day-cell");
+    if (!cell || !cell.dataset.date) return;
+    openDayModal(cell.dataset.date);
+  });
+
+  document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.close).classList.add("hidden");
+    });
+  });
+
+  document.querySelectorAll(".modal-backdrop").forEach(bd => {
+    bd.addEventListener("click", e => {
+      if (e.target === bd) bd.classList.add("hidden");
+    });
+  });
+
+  document.getElementById("shiftSelect").addEventListener("change", updateOffSlotVisibility);
+  document.getElementById("cancelEditBtn").addEventListener("click", resetEntryForm);
+
+  document.getElementById("inlineEmpAddBtn").addEventListener("click", () => {
+    const inp = document.getElementById("inlineEmpInput");
+    if (addEmployee(inp.value, "dayErrorBanner")) {
+      inp.value = "";
+    }
+  });
+
+  document.getElementById("entryForm").addEventListener("submit", e => {
+    e.preventDefault();
+    showDayError("");
+    const dateKey = state.selectedDate;
+    if (!dateKey) return;
+
+    const name = document.getElementById("empSelect").value.trim();
+    const shift = normalizeShift(document.getElementById("shiftSelect").value);
+    const offSlot = shift === "off" ? document.getElementById("offSlotSelect").value : "";
+    const notes = document.getElementById("notesInput").value.trim();
+
+    if (!name) {
+      showDayError("All employees are already assigned on this date. Delete an entry first.");
       return;
     }
-    const shiftCode = normalizeCode(document.getElementById("shiftSelect").value);
-    const offSlot = shiftCode === "off" ? document.getElementById("offSlotSelect").value : "";
-    const notes = document.getElementById("entryNotes").value.trim();
-    const editingId = document.getElementById("editingEntryId").value;
 
-    const existingList = getDayEntries(selectedDate);
-    const dupEmp = existingList.some(item => item.id !== editingId && item.name.trim().toLowerCase() === empSel.trim().toLowerCase());
-    if(dupEmp){
-      showToast(empSel + " is already added to this date.", "err");
-      return;
-    }
-    if(shiftCode !== "off" && shiftCode !== "leave"){
-      const dupShift = existingList.some(item => item.id !== editingId && normalizeCode(item.shift) === shiftCode);
-      if(dupShift){
-        showToast(shiftCode + " is already assigned on this date.", "err");
+    const existingList = getEntriesForDate(dateKey);
+    const isEditing = Boolean(state.editingEntryId);
+
+    for (const item of existingList) {
+      if (isEditing && item.id === state.editingEntryId) continue;
+      if (String(item.name || "").trim().toLowerCase() === name.toLowerCase()) {
+        showDayError(`${name} is already assigned on this date.`);
+        return;
+      }
+      if (WORKING_SHIFTS.some(s => s.code === shift) && normalizeShift(item.shift) === shift) {
+        showDayError(`Shift ${shift} is already assigned on this date.`);
         return;
       }
     }
 
-    if(!entries[selectedDate]) entries[selectedDate] = {};
+    if (!state.entries[dateKey]) state.entries[dateKey] = {};
 
-    if(editingId && entries[selectedDate][editingId]){
+    if (isEditing) {
       const editedBy = document.getElementById("editedByInput").value.trim();
-      if(!editedBy){
-        showToast("Please enter who edited this entry.", "err");
+      if (!editedBy) {
+        showDayError("Please enter who edited this entry (Edited By).");
         return;
       }
-      const prev = entries[selectedDate][editingId];
+      const prev = state.entries[dateKey][state.editingEntryId] || {};
       const updated = {
-        name: empSel,
-        shift: shiftCode,
-        offSlot: offSlot || "",
-        notes: notes,
+        ...prev,
+        name,
+        shift,
+        offSlot,
+        notes,
         edited: true,
-        editedBy: editedBy,
+        editedBy,
         editedAt: new Date().toISOString(),
         previousShift: prev.shift || "",
         previousName: prev.name || "",
         previousNotes: prev.notes || ""
       };
-      entries[selectedDate][editingId] = updated;
-      lsSet(LS_KEYS.entries, entries);
-      pushEntryToFirebase(selectedDate, editingId, updated);
-      showToast("Entry updated and marked as edited.", "ok");
-    }else{
-      const id = "e_" + Date.now() + "_" + Math.random().toString(36).slice(2,7);
+      state.entries[dateKey][state.editingEntryId] = updated;
+      saveLocalEntries();
+      pushEntryToFirebase(dateKey, state.editingEntryId, updated);
+      showToast("Entry updated");
+    } else {
+      const id = generateId();
       const created = {
-        name: empSel,
-        shift: shiftCode,
-        offSlot: offSlot || "",
-        notes: notes,
-        edited: false
+        name,
+        shift,
+        offSlot,
+        notes,
+        edited: false,
+        createdAt: new Date().toISOString()
       };
-      entries[selectedDate][id] = created;
-      lsSet(LS_KEYS.entries, entries);
-      pushEntryToFirebase(selectedDate, id, created);
-      showToast("Entry saved.", "ok");
+      state.entries[dateKey][id] = created;
+      saveLocalEntries();
+      pushEntryToFirebase(dateKey, id, created);
+      showToast("Entry added");
     }
 
     resetEntryForm();
     renderDayEntries();
     renderCalendar();
-  }
+    renderMonthlyHours();
+  });
 
-  function addCustomEmployee(name){
-    const clean = (name || "").trim();
-    if(!clean){ showToast("Enter an employee name.", "err"); return false; }
-    if(allEmployees().some(n => n.toLowerCase() === clean.toLowerCase())){
-      showToast("Employee already exists.", "err");
-      return false;
-    }
-    customEmployees.push(clean);
-    lsSet(LS_KEYS.customEmps, customEmployees);
-    pushEmployeesToFirebase();
-    refreshDayDropdowns(
-      document.getElementById("editingEntryId").value,
-      clean,
-      document.getElementById("shiftSelect").value
-    );
-    renderEmployeeList();
-    showToast("Added " + clean + ".", "ok");
-    return true;
-  }
-
-  function renderEmployeeList(){
-    const box = document.getElementById("empList");
-    const fixed = DEFAULT_EMPLOYEES.map(n =>
-      `<div class="emp-item"><span><strong>${escapeHtml(n)}</strong></span><span class="emp-tag">Default</span></div>`
-    ).join("");
-    const custom = customEmployees.map((n, idx) =>
-      `<div class="emp-item"><span>${escapeHtml(n)}</span><button type="button" class="btn btn-sm btn-danger" data-rem-emp="${idx}">Remove</button></div>`
-    ).join("");
-    box.innerHTML = fixed + custom;
-    box.querySelectorAll("[data-rem-emp]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const i = Number(btn.dataset.remEmp);
-        customEmployees.splice(i, 1);
-        lsSet(LS_KEYS.customEmps, customEmployees);
-        pushEmployeesToFirebase();
-        refreshDayDropdowns(
-          document.getElementById("editingEntryId").value,
-          document.getElementById("empSelect").value,
-          document.getElementById("shiftSelect").value
-        );
-        renderEmployeeList();
-        showToast("Employee removed.", "ok");
-      });
-    });
-  }
-
-  function buildReportGroups(kind){
-    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-    const startDay = kind === "secondHalf" ? 16 : 1;
-    const endDay = kind === "first15" ? Math.min(15, daysInMonth) : daysInMonth;
-    const groups = [];
-
-    for(let d = startDay; d <= endDay; d++){
-      const key = fmtDate(viewYear, viewMonth, d);
-      const list = getDayEntries(key);
-      if(!list.length) continue;
-
-      const sorted = list.slice().sort((a,b) => {
-        const order = { QADWB01:1, QADWB04:2, QADWB02:3, QADWB03:4, QADWB05:5, off:6, leave:7 };
-        const ac = normalizeCode(a.shift);
-        const bc = normalizeCode(b.shift);
-        const ao = ac === "off" && a.offSlot ? (order[normalizeCode(a.offSlot)] || 6) : (order[ac] || 9);
-        const bo = bc === "off" && b.offSlot ? (order[normalizeCode(b.offSlot)] || 6) : (order[bc] || 9);
-        return ao - bo;
-      });
-
-      const dayRows = [];
-      sorted.forEach(e => {
-        const code = normalizeCode(e.shift);
-        const isOff = code === "off";
-        const isLeave = code === "leave";
-
-        if(kind === "main" && isLeave) return;
-
-        let shiftCodeOut = "";
-        let slotLabel = "";
-        let empLabel = e.name;
-        let rowType = "work";
-
-        if(isOff){
-          const offCode = e.offSlot ? normalizeCode(e.offSlot) : "";
-          const offTime = offCode ? shiftTime(offCode) : "";
-          shiftCodeOut = offCode || "";
-          if(kind === "main"){
-            slotLabel = offTime || "Not Working";
-            empLabel = "Not Working";
-          }else{
-            slotLabel = offTime || "Off Day";
-            empLabel = e.name + " - Off Day";
-          }
-          rowType = "off";
-        }else if(isLeave){
-          shiftCodeOut = "";
-          slotLabel = "Leave";
-          empLabel = "(" + e.name + " Leave)";
-          rowType = "leave";
-        }else{
-          shiftCodeOut = code;
-          slotLabel = shiftTime(code);
-        }
-
-        const isOffHighlight = rowType === "off" || /\boff\s*day\b/i.test(e.notes || "");
-
-        dayRows.push({
-          date: key,
-          shiftCode: shiftCodeOut,
-          slot: slotLabel,
-          employee: empLabel,
-          notes: e.notes || "",
-          edited: e.edited ? ("Edited by " + (e.editedBy || "unknown")) : "",
-          type: rowType,
-          isOffHighlight: isOffHighlight,
-          isLeaveHighlight: rowType === "leave",
-          isEdited: !!e.edited
-        });
-      });
-
-      if(dayRows.length){
-        groups.push({ date: key, rows: dayRows });
-      }
-    }
-    return groups;
-  }
-
-  function reportHeaders(includeCodes){
-    return includeCodes
-      ? ["Date", "Shift Code", "Time Slot", "Employee / Status", "Notes", "Edited"]
-      : ["Date", "Time Slot", "Employee / Status", "Notes", "Edited"];
-  }
-
-  function renderReport(){
-    const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const headers = reportHeaders(includeCodes);
-    const colCount = headers.length;
-    const groups = buildReportGroups(activeReport);
-    const totalRows = groups.reduce((acc, g) => acc + g.rows.length, 0);
-    const titleMap = {
-      first15: "15th-Day Report (1–15)",
-      secondHalf: "Detailed Report (16–End)",
-      main: "Main Report (Full Month)"
-    };
-    document.getElementById("reportMeta").textContent =
-      titleMap[activeReport] + " — " + MONTHS[viewMonth] + " " + viewYear + " (" + totalRows + " rows)";
-
-    document.getElementById("reportHead").innerHTML = "<tr>" + headers.map((h, i) =>
-      `<th class="${(i === 0 || (includeCodes && i === 1)) ? "center-col" : ""}">${escapeHtml(h)}</th>`
-    ).join("") + "</tr>";
-
-    const tbody = document.getElementById("reportBody");
-    if(!groups.length){
-      tbody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:16px;">No entries found for this period.</td></tr>`;
+  document.getElementById("dayEntriesList").addEventListener("click", e => {
+    const editBtn = e.target.closest("[data-edit-id]");
+    if (editBtn) {
+      startEditEntry(editBtn.dataset.editId);
       return;
     }
-
-    let html = "";
-    groups.forEach((g, gIdx) => {
-      if(gIdx > 0){
-        html += `<tr class="day-spacer"><td colspan="${colCount}"></td></tr>`;
-      }
-      g.rows.forEach((r, rIdx) => {
-        const cls = [];
-        if(r.isLeaveHighlight) cls.push("row-leave-hl");
-        else if(r.isOffHighlight) cls.push("row-off-hl");
-        if(r.isEdited) cls.push("row-edited");
-
-        html += `<tr class="${cls.join(" ")}">
-          ${rIdx === 0 ? `<td class="date-cell" rowspan="${g.rows.length}">${escapeHtml(g.date)}</td>` : ""}
-          ${includeCodes ? `<td class="center-col" style="white-space:nowrap;">${escapeHtml(r.shiftCode)}</td>` : ""}
-          <td style="white-space:nowrap;">${escapeHtml(r.slot)}</td>
-          <td>${escapeHtml(r.employee)}</td>
-          <td>${escapeHtml(r.notes)}</td>
-          <td>${escapeHtml(r.edited)}</td>
-        </tr>`;
-      });
-    });
-    tbody.innerHTML = html;
-  }
-
-  function exportPdf(){
-    if(!window.jspdf || !window.jspdf.jsPDF){
-      showToast("PDF library not loaded. Check internet connection.", "err");
+    const delBtn = e.target.closest("[data-del-id]");
+    if (delBtn) {
+      state.confirmDeleteId = delBtn.dataset.delId;
+      renderDayEntries();
       return;
     }
-    const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const headers = reportHeaders(includeCodes);
-    const colCount = headers.length;
-    const groups = buildReportGroups(activeReport);
-    if(!groups.length){
-      showToast("No entries to export for this period.", "err");
+    const cancelBtn = e.target.closest("[data-cancel-del]");
+    if (cancelBtn) {
+      state.confirmDeleteId = null;
+      renderDayEntries();
       return;
     }
-
-    const bodyRows = [];
-    const pdfMeta = [];
-
-    groups.forEach((g, gIdx) => {
-      if(gIdx > 0){
-        bodyRows.push([
-          {
-            content: "",
-            colSpan: colCount,
-            styles: {
-              minCellHeight: 4.5,
-              cellPadding: 0,
-              fillColor: [255, 255, 255],
-              lineWidth: { top: 0.2, bottom: 0.2, left: 0, right: 0 },
-              lineColor: [148, 163, 184]
-            }
-          }
-        ]);
-        pdfMeta.push({ isSpacer: true });
+    const confirmBtn = e.target.closest("[data-confirm-del]");
+    if (confirmBtn) {
+      const delId = confirmBtn.dataset.confirmDel;
+      const dateKey = state.selectedDate;
+      if (state.entries[dateKey] && state.entries[dateKey][delId]) {
+        delete state.entries[dateKey][delId];
+        if (Object.keys(state.entries[dateKey]).length === 0) {
+          delete state.entries[dateKey];
+        }
+        saveLocalEntries();
+        pushEntryToFirebase(dateKey, delId, null);
+        if (state.editingEntryId === delId) {
+          resetEntryForm();
+        } else {
+          refreshDayDropdowns();
+        }
+        state.confirmDeleteId = null;
+        renderDayEntries();
+        renderCalendar();
+        renderMonthlyHours();
+        showToast("Entry deleted");
       }
-      g.rows.forEach((r, rIdx) => {
-        const rowArr = [];
-        if(rIdx === 0){
-          rowArr.push({
-            content: g.date,
-            rowSpan: g.rows.length,
-            styles: {
-              halign: "center",
-              valign: "middle",
-              fontStyle: "bold",
-              fillColor: [255, 255, 255],
-              textColor: [15, 23, 42]
-            }
-          });
-        }
-        if(includeCodes) rowArr.push(r.shiftCode);
-        rowArr.push(r.slot, r.employee, r.notes, r.edited);
-        bodyRows.push(rowArr);
-        pdfMeta.push({ isSpacer: false, row: r });
-      });
+    }
+  });
+
+  document.getElementById("openEmployeesBtn").addEventListener("click", () => {
+    document.getElementById("empModalMsg").classList.add("hidden");
+    renderEmployeeManager();
+    document.getElementById("employeesModalBackdrop").classList.remove("hidden");
+  });
+
+  document.getElementById("modalEmpAddBtn").addEventListener("click", () => {
+    const inp = document.getElementById("modalEmpInput");
+    if (addEmployee(inp.value, "empModalMsg")) {
+      inp.value = "";
+    }
+  });
+
+  document.getElementById("empManagerList").addEventListener("click", e => {
+    const btn = e.target.closest("[data-rem-emp]");
+    if (btn) removeCustomEmployee(btn.dataset.remEmp);
+  });
+
+  document.getElementById("openReportsBtn").addEventListener("click", () => {
+    renderReportPreview();
+    document.getElementById("reportsModalBackdrop").classList.remove("hidden");
+  });
+
+  document.querySelectorAll("[data-report-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-report-tab]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.reportTab = btn.dataset.reportTab;
+      renderReportPreview();
     });
+  });
 
-    const colStyles = includeCodes
-      ? {
-          0: { cellWidth: 24, halign: "center", valign: "middle", fontStyle: "bold" },
-          1: { cellWidth: 21, halign: "center" },
-          2: { cellWidth: 39 },
-          3: { cellWidth: 44 },
-          4: { cellWidth: 28 },
-          5: { cellWidth: 26 }
-        }
-      : {
-          0: { cellWidth: 26, halign: "center", valign: "middle", fontStyle: "bold" },
-          1: { cellWidth: 46 },
-          2: { cellWidth: 50 },
-          3: { cellWidth: 32 },
-          4: { cellWidth: 28 }
-        };
+  document.getElementById("includeCodesCheck").addEventListener("change", renderReportPreview);
+  document.getElementById("exportPdfBtn").addEventListener("click", exportReportPdf);
+  document.getElementById("exportExcelBtn").addEventListener("click", exportReportExcel);
 
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const labels = {
-      first15: "15th-Day Report (1-15)",
-      secondHalf: "Detailed Report (16-End)",
-      main: "Main Report (Full Month)"
-    };
-    const title = labels[activeReport] + " - " + MONTHS[viewMonth] + " " + viewYear;
-    doc.setFontSize(14);
-    doc.setTextColor(15, 23, 42);
-    doc.text(title, 14, 15);
+  document.getElementById("openDbBtn").addEventListener("click", () => {
+    document.getElementById("dbUrlInput").value = state.dbUrl;
+    document.getElementById("dbTokenInput").value = state.dbToken;
+    document.getElementById("dbDisableCheck").checked = state.dbDisabled;
+    document.getElementById("dbModalMsg").classList.add("hidden");
+    document.getElementById("dbModalBackdrop").classList.remove("hidden");
+  });
 
-    doc.autoTable({
-      startY: 22,
-      margin: { left: 14, right: 14, bottom: 14 },
-      theme: "grid",
-      head: [headers],
-      body: bodyRows,
-      styles: {
-        fontSize: 8.5,
-        cellPadding: 2.5,
-        lineWidth: 0.2,
-        lineColor: [148, 163, 184],
-        textColor: [30, 41, 59],
-        valign: "middle",
-        fillColor: [255, 255, 255]
-      },
-      headStyles: {
-        fillColor: [37, 99, 235],
-        textColor: [255, 255, 255],
-        fontStyle: "bold",
-        lineWidth: 0.2,
-        lineColor: [29, 78, 216]
-      },
-      columnStyles: colStyles,
-      didParseCell: function(data){
-        if(data.section === "head"){
-          if(data.column.index === 0 || (includeCodes && data.column.index === 1)){
-            data.cell.styles.halign = "center";
-          }
-          return;
-        }
-        if(data.section !== "body") return;
-        const meta = pdfMeta[data.row.index];
-        if(!meta || meta.isSpacer) return;
-        if(data.column.index === 0) return;
-        const r = meta.row;
-        if(r.isLeaveHighlight){
-          data.cell.styles.textColor = [220, 38, 38];
-          data.cell.styles.fillColor = [254, 242, 242];
-          data.cell.styles.fontStyle = "bold";
-        }else if(r.isOffHighlight){
-          data.cell.styles.textColor = [180, 83, 9];
-          data.cell.styles.fillColor = [255, 251, 235];
-          data.cell.styles.fontStyle = "bold";
-        }
-      }
-    });
-
-    doc.save("roster-" + activeReport + "-" + viewYear + "-" + pad(viewMonth + 1) + ".pdf");
-    showToast("PDF downloaded.", "ok");
-  }
-
-  function exportXlsx(){
-    if(!window.XLSX){
-      showToast("Excel library not loaded. Check internet connection.", "err");
+  document.getElementById("saveDbBtn").addEventListener("click", async () => {
+    state.dbUrl = document.getElementById("dbUrlInput").value.trim() || FIREBASE_CONFIG.databaseURL;
+    state.dbToken = document.getElementById("dbTokenInput").value.trim();
+    state.dbDisabled = document.getElementById("dbDisableCheck").checked;
+    safeSet(STORAGE_KEYS.dbUrl, state.dbUrl);
+    safeSet(STORAGE_KEYS.dbToken, state.dbToken);
+    safeSet(STORAGE_KEYS.dbDisabled, state.dbDisabled ? "1" : "0");
+    const msg = document.getElementById("dbModalMsg");
+    if (state.dbDisabled) {
+      setStatusPill("dbStatusPill", "dbStatusText", "warn", "Offline");
+      msg.className = "notice notice-warn";
+      msg.textContent = "Offline mode saved. Using localStorage only.";
       return;
     }
-    const includeCodes = document.getElementById("chkIncludeCodes").checked;
-    const headers = reportHeaders(includeCodes);
-    const colCount = headers.length;
-    const groups = buildReportGroups(activeReport);
-    if(!groups.length){
-      showToast("No entries to export for this period.", "err");
-      return;
-    }
+    const ok = await syncFromFirebase();
+    msg.className = ok ? "notice notice-ok" : "notice notice-err";
+    msg.textContent = ok ? "Connected and synced with Firebase." : "Could not reach Firebase. Using localStorage.";
+  });
 
-    const labels = {
-      first15: "15th-Day Report (1-15)",
-      secondHalf: "Detailed Report (16-End)",
-      main: "Main Report (Full Month)"
-    };
-    const title = labels[activeReport] + " - " + MONTHS[viewMonth] + " " + viewYear;
-    const emptyRow = Array(colCount).fill("");
-    const titleRow = [title].concat(Array(colCount - 1).fill(""));
+  document.getElementById("syncNowBtn").addEventListener("click", async () => {
+    const ok = await syncFromFirebase();
+    const msg = document.getElementById("dbModalMsg");
+    msg.className = ok ? "notice notice-ok" : "notice notice-err";
+    msg.textContent = ok ? "Synced successfully." : "Sync failed. Check URL, rules, or connection.";
+  });
+}
 
-    const thinBorder = {
-      top: { style: "thin", color: { rgb: "94A3B8" } },
-      bottom: { style: "thin", color: { rgb: "94A3B8" } },
-      left: { style: "thin", color: { rgb: "94A3B8" } },
-      right: { style: "thin", color: { rgb: "94A3B8" } }
-    };
-    const headerBorder = {
-      top: { style: "thin", color: { rgb: "1D4ED8" } },
-      bottom: { style: "thin", color: { rgb: "1D4ED8" } },
-      left: { style: "thin", color: { rgb: "1D4ED8" } },
-      right: { style: "thin", color: { rgb: "1D4ED8" } }
-    };
+function init() {
+  loadLocalData();
+  initMonthYearSelectors();
+  bindEvents();
 
-    const aoa = [titleRow, emptyRow.slice(), headers];
-    const rowMeta = [{ kind: "title" }, { kind: "gap" }, { kind: "header" }];
-    const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } }];
-
-    groups.forEach((g, gIdx) => {
-      if(gIdx > 0){
-        aoa.push(emptyRow.slice());
-        rowMeta.push({ kind: "spacer" });
-      }
-      const startR = aoa.length;
-      g.rows.forEach((r, rIdx) => {
-        const line = [rIdx === 0 ? g.date : ""];
-        if(includeCodes) line.push(r.shiftCode);
-        line.push(r.slot, r.employee, r.notes, r.edited);
-        aoa.push(line);
-        rowMeta.push({ kind: "data", row: r });
-      });
-      if(g.rows.length > 1){
-        merges.push({ s: { r: startR, c: 0 }, e: { r: startR + g.rows.length - 1, c: 0 } });
-      }
-    });
-
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!merges"] = merges;
-
-    const maxLens = includeCodes ? [14, 12, 22, 24, 14, 18] : [14, 22, 24, 14, 18];
-    for(let rIdx = 2; rIdx < aoa.length; rIdx++){
-      for(let cIdx = 0; cIdx < colCount; cIdx++){
-        const val = aoa[rIdx][cIdx] ? String(aoa[rIdx][cIdx]) : "";
-        if(val.length > maxLens[cIdx]) maxLens[cIdx] = val.length;
-      }
-    }
-    ws["!cols"] = maxLens.map(len => ({ wch: len + 4 }));
-
-    ws["!rows"] = rowMeta.map(m => {
-      if(m.kind === "title") return { hpt: 24 };
-      if(m.kind === "gap") return { hpt: 8 };
-      if(m.kind === "header") return { hpt: 22 };
-      if(m.kind === "spacer") return { hpt: 10 };
-      return { hpt: 19 };
-    });
-
-    const notesColIdx = includeCodes ? 4 : 3;
-
-    for(let rIdx = 0; rIdx < aoa.length; rIdx++){
-      const meta = rowMeta[rIdx];
-      if(meta.kind === "title"){
-        const addr = XLSX.utils.encode_cell({ r: 0, c: 0 });
-        ws[addr].s = {
-          font: { bold: true, sz: 14, color: { rgb: "0F172A" } },
-          alignment: { horizontal: "left", vertical: "center" }
-        };
-        continue;
-      }
-      if(meta.kind === "gap" || meta.kind === "spacer") continue;
-
-      for(let cIdx = 0; cIdx < colCount; cIdx++){
-        const addr = XLSX.utils.encode_cell({ r: rIdx, c: cIdx });
-        if(!ws[addr]) ws[addr] = { t: "s", v: "" };
-        const isCenter = cIdx === 0 || (includeCodes && cIdx === 1);
-        if(meta.kind === "header"){
-          ws[addr].s = {
-            font: { bold: true, sz: 10, color: { rgb: "FFFFFF" } },
-            fill: { fgColor: { rgb: "2563EB" } },
-            border: headerBorder,
-            alignment: { horizontal: isCenter ? "center" : "left", vertical: "center" }
-          };
-        }else if(cIdx === 0){
-          ws[addr].s = {
-            font: { sz: 10, bold: true, color: { rgb: "0F172A" } },
-            fill: { fgColor: { rgb: "FFFFFF" } },
-            border: thinBorder,
-            alignment: { horizontal: "center", vertical: "center" }
-          };
-        }else{
-          const isLeave = meta.row.isLeaveHighlight;
-          const isOff = !isLeave && meta.row.isOffHighlight;
-          const fg = isLeave ? "DC2626" : isOff ? "B45309" : "1E293B";
-          const bg = isLeave ? "FEF2F2" : isOff ? "FFFBEB" : "FFFFFF";
-          ws[addr].s = {
-            font: { sz: 10, bold: isLeave || isOff, color: { rgb: fg } },
-            fill: { fgColor: { rgb: bg } },
-            border: thinBorder,
-            alignment: { horizontal: isCenter ? "center" : "left", vertical: "center", wrapText: cIdx === notesColIdx }
-          };
-        }
-      }
-    }
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Roster");
-    XLSX.writeFile(wb, "roster-" + activeReport + "-" + viewYear + "-" + pad(viewMonth + 1) + ".xlsx");
-    showToast("Excel file downloaded.", "ok");
+  if (state.authSession && state.authSession.idToken) {
+    showAppShell();
+    renderCalendar();
+    renderMonthlyHours();
+    loadPoyaDaysForYear(state.viewYear);
+    syncFromFirebase();
+  } else {
+    showLoginGate();
   }
+}
 
-  function updateDbBanner(){
-    const banner = document.getElementById("dbInfoBanner");
-    banner.textContent = authSession
-      ? "Signed in as " + authSession.email + ". Requests use your Firebase Auth ID token."
-      : "Not signed in.";
-  }
-
-  function bindEvents(){
-    document.getElementById("authForm").addEventListener("submit", e => {
-      e.preventDefault();
-      signIn(document.getElementById("authEmail").value, document.getElementById("authPassword").value);
-    });
-    document.getElementById("authResetBtn").addEventListener("click", () => {
-      sendPasswordReset(document.getElementById("authEmail").value);
-    });
-    document.getElementById("pwToggleBtn").addEventListener("click", () => {
-      const inp = document.getElementById("authPassword");
-      const btn = document.getElementById("pwToggleBtn");
-      const isPw = inp.type === "password";
-      inp.type = isPw ? "text" : "password";
-      btn.textContent = isPw ? "Hide" : "Show";
-    });
-    document.getElementById("btnLogout").addEventListener("click", () => signOut(""));
-
-    document.getElementById("btnPrev").addEventListener("click", () => {
-      viewMonth--;
-      if(viewMonth < 0){ viewMonth = 11; viewYear--; }
-      renderCalendar();
-      syncPoyaYear(viewYear);
-    });
-    document.getElementById("btnNext").addEventListener("click", () => {
-      viewMonth++;
-      if(viewMonth > 11){ viewMonth = 0; viewYear++; }
-      renderCalendar();
-      syncPoyaYear(viewYear);
-    });
-    document.getElementById("btnToday").addEventListener("click", () => {
-      viewYear = today.getFullYear();
-      viewMonth = today.getMonth();
-      renderCalendar();
-      syncPoyaYear(viewYear);
-    });
-    document.getElementById("monthSelect").addEventListener("change", e => {
-      viewMonth = Number(e.target.value);
-      renderCalendar();
-    });
-    document.getElementById("yearSelect").addEventListener("change", e => {
-      viewYear = Number(e.target.value);
-      renderCalendar();
-      syncPoyaYear(viewYear);
-    });
-
-    document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.dataset.close).classList.add("hidden");
-      });
-    });
-    document.querySelectorAll(".modal-backdrop").forEach(back => {
-      back.addEventListener("click", e => {
-        if(e.target === back) back.classList.add("hidden");
-      });
-    });
-
-    document.getElementById("empSelect").addEventListener("change", e => {
-      document.getElementById("inlineAddWrap").classList.toggle("hidden", e.target.value !== "__NEW__");
-    });
-    document.getElementById("btnInlineAddEmp").addEventListener("click", () => {
-      const inp = document.getElementById("inlineEmpName");
-      if(addCustomEmployee(inp.value)){
-        inp.value = "";
-        document.getElementById("inlineAddWrap").classList.add("hidden");
-      }
-    });
-    document.getElementById("shiftSelect").addEventListener("change", e => {
-      document.getElementById("offSlotWrap").classList.toggle("hidden", e.target.value !== "off");
-    });
-    document.getElementById("entryForm").addEventListener("submit", saveEntryForm);
-    document.getElementById("btnCancelEdit").addEventListener("click", resetEntryForm);
-
-    document.getElementById("btnEmployees").addEventListener("click", () => {
-      renderEmployeeList();
-      document.getElementById("empModal").classList.remove("hidden");
-    });
-    document.getElementById("btnAddEmp").addEventListener("click", () => {
-      const inp = document.getElementById("newEmpInput");
-      if(addCustomEmployee(inp.value)) inp.value = "";
-    });
-
-    document.getElementById("btnDb").addEventListener("click", () => {
-      updateDbBanner();
-      document.getElementById("dbUrlInput").value = dbUrl;
-      document.getElementById("dbTokenInput").value = manualToken;
-      document.getElementById("dbModal").classList.remove("hidden");
-    });
-    document.getElementById("btnDbConnect").addEventListener("click", () => {
-      dbUrl = document.getElementById("dbUrlInput").value.trim();
-      manualToken = document.getElementById("dbTokenInput").value.trim();
-      lsSet(LS_KEYS.dbUrl, dbUrl);
-      lsSet(LS_KEYS.dbToken, manualToken);
-      lsSet(LS_KEYS.dbDisabled, false);
-      syncFromFirebase(false);
-    });
-    document.getElementById("btnDbPushAll").addEventListener("click", () => {
-      dbUrl = document.getElementById("dbUrlInput").value.trim();
-      manualToken = document.getElementById("dbTokenInput").value.trim();
-      lsSet(LS_KEYS.dbUrl, dbUrl);
-      lsSet(LS_KEYS.dbToken, manualToken);
-      lsSet(LS_KEYS.dbDisabled, false);
-      pushAllToFirebase();
-    });
-    document.getElementById("btnDbDisconnect").addEventListener("click", () => {
-      lsSet(LS_KEYS.dbDisabled, true);
-      dbConnected = false;
-      setDbStatus("idle", "DB: local");
-      showToast("Disconnected. Saving locally only.", "ok");
-    });
-
-    document.getElementById("btnReports").addEventListener("click", () => {
-      renderReport();
-      document.getElementById("reportModal").classList.remove("hidden");
-    });
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeReport = btn.dataset.report;
-        renderReport();
-      });
-    });
-    document.getElementById("chkIncludeCodes").addEventListener("change", renderReport);
-    document.getElementById("btnExportPdf").addEventListener("click", exportPdf);
-    document.getElementById("btnExportXlsx").addEventListener("click", exportXlsx);
-  }
-
-  async function init(){
-    entries = lsGet(LS_KEYS.entries, {});
-    customEmployees = lsGet(LS_KEYS.customEmps, []);
-    dbUrl = lsGet(LS_KEYS.dbUrl, FIREBASE_CONFIG.databaseURL) || FIREBASE_CONFIG.databaseURL;
-    manualToken = lsGet(LS_KEYS.dbToken, "");
-
-    initSelectors();
-    refreshDayDropdowns("", "", "");
-    bindEvents();
-
-    const saved = lsGet(LS_KEYS.auth, null);
-    if(saved && saved.refreshToken){
-      authSession = saved;
-      if(Date.now() < saved.expiresAt){
-        scheduleTokenRefresh();
-        enterApp();
-        return;
-      }
-      const ok = await refreshIdToken(true);
-      if(ok){
-        enterApp();
-        return;
-      }
-    }
-    signOut("");
-  }
-
-  init();
-})();
+init();
 </script>
 </body>
 </html>
